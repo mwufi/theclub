@@ -1,0 +1,18 @@
+name: New piece
+description: Something no existing piece covers. Written as a brief.
+title: "<ID>: <piece-name>"
+labels: [brief, astra]
+body:
+  - type: input
+    id: folder
+    attributes: {label: Area folder, placeholder: "sfo_club_main"}
+    validations: {required: true}
+  - type: input
+    id: photos
+    attributes: {label: References, placeholder: "IMG_4986, IMG_5014"}
+  - type: textarea
+    id: brief
+    attributes:
+      label: Brief
+      description: "What to model, its materials and light, what to start from in the library, and what to deliver. Same format as the area's BRIEFS.md."
+    validations: {required: true}

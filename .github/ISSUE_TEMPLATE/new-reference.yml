@@ -1,0 +1,30 @@
+name: New reference (photos / video)
+description: New photos or video of the Club arrived. Triage them into pieces.
+title: "Uptake: <area> photos <first>-<last>"
+labels: [uptake, gemini, needs-photos]
+body:
+  - type: markdown
+    attributes:
+      value: "Do NOT attach the photos here (this repo is public). Put them in the project's private `<area>/ref/` folder. See UPTAKE.md."
+  - type: input
+    id: photos
+    attributes: {label: Photo / video numbers, placeholder: "IMG_5012-IMG_5030, IMG_5031.mov"}
+    validations: {required: true}
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options: [work room (sfo_club), main room (sfo_club_main), new area]
+    validations: {required: true}
+  - type: textarea
+    id: notes
+    attributes: {label: What they show, description: "Anything the photographer wants to point out."}
+  - type: checkboxes
+    id: steps
+    attributes:
+      label: Triage
+      options:
+        - label: Indexed in the area's README photo index
+        - label: Cameras solved (cams/*.npy, cams.json)
+        - label: Mapped to pieces (table in a comment)
+        - label: Refine / new-piece issues opened

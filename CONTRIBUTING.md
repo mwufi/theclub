@@ -53,7 +53,11 @@ ask in the issue and the owner can share them.
 No brand logos, no copyrighted artwork, no real people. Where the real place uses a recognisable designer product or
 artwork, model an original piece in the same spirit (form, material, scale).
 
+## New photos, refinements, promotion
+See [UPTAKE.md](UPTAKE.md). Issue templates: New reference, Refine piece, New piece.
+
 ## Labels
 - `astra`, `codex`, `gemini`: the agent suggested for the issue (heavy Blender modelling / tooling and CI / photo and
   video analysis). A suggestion, not a lock.
 - `brief`: one piece from a briefs file. `claimed`: someone is on it. `needs-photos`: the brief leans on the photos.
+- `uptake`: triage of new photos. `refine`: improve an existing piece. `promote`: ready to move into the library.

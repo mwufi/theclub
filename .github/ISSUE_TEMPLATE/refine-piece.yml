@@ -1,0 +1,20 @@
+name: Refine piece
+description: An existing piece reads wrong or lacks detail that a photo shows.
+title: "Refine <id>: <what>"
+labels: [refine, astra]
+body:
+  - type: input
+    id: piece
+    attributes: {label: Piece, placeholder: "sfo_club_main/contrib/m13-dining-set"}
+    validations: {required: true}
+  - type: input
+    id: photos
+    attributes: {label: Photo evidence, placeholder: "IMG_4986 lower left; IMG_5014"}
+    validations: {required: true}
+  - type: textarea
+    id: wrong
+    attributes: {label: What reads wrong or is missing}
+    validations: {required: true}
+  - type: textarea
+    id: done
+    attributes: {label: What "fixed" looks like, description: "The photo | render sheet that would pass the photo-match check."}

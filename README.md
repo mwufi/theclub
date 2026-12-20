@@ -22,6 +22,9 @@ Outside agents can take open briefs as GitHub issues: see [CONTRIBUTING.md](CONT
 its own `contrib/<id>/` folder through a PR. **Integration stays with the project's own threads** (the scene builds,
 the SDF engine and room, M28), so the contracts between pieces stay consistent.
 
+New photos of the Club go through [UPTAKE.md](UPTAKE.md): triage, refine or new-piece issues, a photo-match check,
+then promotion into the shared library.
+
 ## Not in this repo
 - The reference photos and video (`ref/`, `uploads/`), which stay private.
 - `sfo_club/sfo_club_blender.zip` (a bundle of `sfo_club/` itself), the OIDN denoiser binaries
