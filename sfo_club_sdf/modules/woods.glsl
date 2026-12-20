@@ -28,7 +28,11 @@
 
 #ifndef WOODS_SLAT_ID
 #define WOODS_SLAT_ID(k)    (420 + ((k) & 31))
+#endif
+#ifndef WOODS_TEAK_ID
 #define WOODS_TEAK_ID(a)    (460 + ((a) & 15))
+#endif
+#ifndef WOODS_TEAK_ANGLE
 #define WOODS_TEAK_ANGLE(r) (int(floor(mod((r) / 3.14159265 * 16.0 + 0.5, 16.0))))
 #endif
 
@@ -208,8 +212,10 @@ void woods_frame(vec3 n, vec3 axis, vec3 alt, out vec3 tx, out vec3 ty){
 // ---------------------------------------------------------------- satin finish helper
 void woods_finish(inout Mat m, float rough, vec3 p, float seed){
   // lacquer/satin: rough varies a little (wiping marks, wear), F0 of a clear coat
-  m.rough = rough * (0.9 + 0.2*vnoise(p*7.0 + seed));
-  m.spec = 0.045; m.metal = 0.0;
+  // satin lacquer = a thin clear coat over a duller wood base (base rough higher: open grain under the film)
+  float wv = 0.9 + 0.2*vnoise(p*7.0 + seed);
+  m.rough = min(1.0, rough*1.3 + 0.1); m.spec = 0.04; m.metal = 0.0;
+  m.coat = 1.0; m.coatRough = rough * wv;
 }
 
 // ---------------------------------------------------------------- oak slats
@@ -269,8 +275,8 @@ void woods_lvp(vec3 p, inout Mat m){
     }
   }
   m.n = perturbN(m.n, g);
-  m.rough = 0.42 + 0.12*vnoise(p*3.0) + 0.1*seam;   // low-sheen wear layer, scuffs
-  m.spec = 0.04; m.metal = 0.0;
+  m.rough = 0.6; m.spec = 0.04; m.metal = 0.0;
+  m.coat = 0.8; m.coatRough = 0.32 + 0.12*vnoise(p*3.0) + 0.15*seam;   // urethane wear layer, scuffs
 }
 
 // ---------------------------------------------------------------- loop carpet tile
@@ -311,6 +317,7 @@ void woods_carpet(vec3 p, inout Mat m){
     m.n = perturbN(m.n, vec3(gl, 0.0));
   }
   m.rough = 1.0; m.spec = 0.02; m.metal = 0.0;       // nylon loops: almost no gloss
+  m.sheen = c*0.35; m.sheenRough = 0.8;              // fibre tips catch grazing light
 }
 
 // ---------------------------------------------------------------- felt / black finishes
@@ -320,6 +327,7 @@ void woods_felt(vec3 p, inout Mat m){
   float ff = smoothstep(0.002, 0.0006, fp);
   m.albedo = srgbHex(0x1c1c1d) * mix(1.0, 0.75 + 0.5*f, ff) * (0.92 + 0.16*fbm(p*12.0, 2));
   m.rough = 1.0; m.spec = 0.0; m.metal = 0.0;
+  m.sheen = vec3(0.07); m.sheenRough = 0.55;          // PET felt: soft grey sheen at grazing angles
   if(ff > 0.0){ vec3 e = vec3(0.0006, 0, 0); float h0 = fbm(p*900.0, 2);
     vec3 g = vec3(fbm((p+e.xyy)*900.0, 2)-h0, fbm((p+e.yxy)*900.0, 2)-h0, fbm((p+e.yyx)*900.0, 2)-h0)/e.x*0.00015*ff;
     m.n = perturbN(m.n, g); }

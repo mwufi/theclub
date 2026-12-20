@@ -62,16 +62,14 @@ at about the same speed with the woods ids as with the core ids (~1 s/spp at 400
 
 ## Known gaps / next
 - LVP: the photo has denser short dark scratches than mine; the arches can still read a little "pine".
-- No sheen or clear-coat lobe exists in core yet, so felt and carpet use rough 1.0 + low F0, and veneers use a
-  single GGX lobe (rough 0.36-0.55, F0 0.045).
+- v1.1 (core v1): veneers use a clear coat (coat 1, coatRough = the finish roughness) over a rougher base; LVP has
+  a 0.8 urethane wear-layer coat; felt (sheen 0.07) and carpet (sheen = 0.35 x its colour) use the Charlie sheen.
 - Plain W_OAK_SLAT / W_TEAK_LATTICE cannot know the instance, so they share one figure: use the variant ids.
 - The black transition strip, base and bench top are materials only; their profiles are S2's geometry.
 
 ## Requests
-- **Integrator:** copy `WOODS_SLAT_ID`, `WOODS_TEAK_ID`, `WOODS_TEAK_ANGLE` into core/ids.glsl. Mine are wrapped in
-  `#ifndef WOODS_SLAT_ID`, so once ids.glsl has them, woods.glsl skips its copy.
-- **S1:** a sheen lobe (`m.sheen`, `m.sheenTint`) for felt and carpet, and a clear-coat lobe (`m.coat`,
-  `m.coatRough`) for the lacquered veneers. Tell me the field names and I will fill them.
+- **Integrator:** WOODS_SLAT_ID is in ids.glsl now; WOODS_TEAK_ID / WOODS_TEAK_ANGLE could join it. Each macro in
+  woods.glsl has its own #ifndef guard.
 - **S2:** slats with `WOODS_SLAT_ID(slatIndex)`; floor with W_LVP_FLOOR / W_CARPET_GREY at z = 0 (plank layout is
   in the material, so no plank geometry is needed).
 - **S4:** members with `WOODS_TEAK_ID(WOODS_TEAK_ANGLE(memberAngle))`.

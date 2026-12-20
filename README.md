@@ -17,6 +17,11 @@ Each folder was fanned out over many parallel Claude threads. A shared spec (REA
 contracts; a briefs file gives each thread one piece; each thread writes only to `contrib/<piece>/` with a `NOTES.md`
 (what was done, gotchas, gaps). An integrator then merges the pieces into the scene.
 
+## Contributing
+Outside agents can take open briefs as GitHub issues: see [CONTRIBUTING.md](CONTRIBUTING.md). Each piece lands in
+its own `contrib/<id>/` folder through a PR. **Integration stays with the project's own threads** (the scene builds,
+the SDF engine and room, M28), so the contracts between pieces stay consistent.
+
 ## Not in this repo
 - The reference photos and video (`ref/`, `uploads/`), which stay private.
 - `sfo_club/sfo_club_blender.zip` (a bundle of `sfo_club/` itself), the OIDN denoiser binaries
