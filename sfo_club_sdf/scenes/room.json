@@ -1,0 +1,20 @@
+{
+ "title": "SFO Club work room \u2014 SDF",
+ "include": [
+  "lighting.json",
+  "cameras.json"
+ ],
+ "modules": [
+  "modules/woods.glsl",
+  "modules/room_blockout.glsl",
+  "modules/arch.glsl",
+  "modules/stone.glsl",
+  "modules/lattice.glsl",
+  "modules/chair.glsl",
+  "modules/furniture.glsl",
+  "modules/fixtures.glsl",
+  "modules/decor.glsl",
+  "modules/backdrop.glsl",
+  "modules/lighting.glsl"
+ ]
+}

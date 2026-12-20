@@ -1,0 +1,227 @@
+{
+ "size": [
+  6,
+  6,
+  4
+ ],
+ "palette": {
+  ".": "air",
+  "P": "oak_planks",
+  "D": "dark_planks",
+  "L": "oak_log",
+  "R": "stone_rough",
+  "S": "stone_smooth",
+  "C": "stone_carved",
+  "B": "brick",
+  "T": "clay_tile",
+  "Q": "quartz",
+  "W": "wool_white",
+  "G": "wool_grey",
+  "g": "glass",
+  "M": "moss_block",
+  "l": "leaves",
+  "E": "packed_earth",
+  "I": "iron",
+  "a": "lantern",
+  "H": "hearth"
+ },
+ "layers": [
+  [
+   "SSPPPT",
+   "SSPPPT",
+   "EEPPDD",
+   "EEGGDD",
+   "SSGGDD",
+   "RRRRRR"
+  ],
+  [
+   "L....Q",
+   "R.....",
+   "R....M",
+   "H....l",
+   "B.....",
+   "LBggBL"
+  ],
+  [
+   "L....a",
+   "R.....",
+   "C.....",
+   "C.....",
+   "B.....",
+   "LBggBL"
+  ],
+  [
+   "L.....",
+   "R.....",
+   "C.....",
+   "I.....",
+   "I...L.",
+   "LWWGGL"
+  ]
+ ],
+ "subblocks": [
+  {
+   "type": "stair",
+   "at": [
+    1,
+    1,
+    1
+   ],
+   "facing": "-x",
+   "block": "oak_planks"
+  },
+  {
+   "type": "stair",
+   "at": [
+    1,
+    0,
+    1
+   ],
+   "facing": "-x",
+   "block": "oak_planks"
+  },
+  {
+   "type": "slab",
+   "at": [
+    2,
+    3,
+    1
+   ],
+   "block": "stone_smooth"
+  },
+  {
+   "type": "slab",
+   "at": [
+    3,
+    3,
+    1
+   ],
+   "block": "stone_smooth"
+  },
+  {
+   "type": "slab",
+   "at": [
+    4,
+    1,
+    1
+   ],
+   "half": "top",
+   "block": "dark_planks"
+  },
+  {
+   "type": "post",
+   "at": [
+    4,
+    1,
+    1
+   ],
+   "height": 0.5,
+   "width": 0.18,
+   "block": "oak_log"
+  },
+  {
+   "type": "post",
+   "at": [
+    4,
+    4,
+    1
+   ],
+   "block": "oak_log"
+  },
+  {
+   "type": "post",
+   "at": [
+    4,
+    4,
+    2
+   ],
+   "block": "oak_log"
+  },
+  {
+   "type": "pane",
+   "at": [
+    3,
+    1,
+    1
+   ],
+   "facing": "+x",
+   "block": "glass"
+  },
+  {
+   "type": "fence",
+   "at": [
+    2,
+    0,
+    1
+   ],
+   "block": "dark_planks"
+  },
+  {
+   "type": "fence",
+   "at": [
+    3,
+    0,
+    1
+   ],
+   "block": "dark_planks"
+  },
+  {
+   "type": "fence",
+   "at": [
+    4,
+    0,
+    1
+   ],
+   "block": "dark_planks"
+  },
+  {
+   "type": "slab",
+   "at": [
+    5,
+    0,
+    1
+   ],
+   "block": "iron"
+  }
+ ],
+ "hearths": [
+  {
+   "at": [
+    0,
+    3,
+    1
+   ],
+   "facing": "+x"
+  }
+ ],
+ "cameras": [
+  {
+   "name": "cam_wide",
+   "loc": [
+    7.4,
+    -2.6,
+    4.6
+   ],
+   "look_at": [
+    2.4,
+    2.9,
+    1.5
+   ],
+   "lens_mm": 28
+  },
+  {
+   "name": "cam_close",
+   "loc": [
+    6.25,
+    -0.75,
+    2.75
+   ],
+   "look_at": [
+    5.05,
+    0.45,
+    2.05
+   ],
+   "lens_mm": 40
+  }
+ ]
+}

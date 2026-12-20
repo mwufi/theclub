@@ -1,0 +1,12 @@
+{"title":"S1 stress scene","modules":["s1stress.glsl"],"env":[0.02,0.025,0.03],"exposure":0,"maxBounce":5,
+ "camera":{"preset":"iphone","kelvin":3500},
+ "lights":[
+  {"type":"spot","pos":[1.0,2.4,2.95],"dir":[0,0,-1],"profile":"downlight_wide","radius":0.03,"color":[1,0.85,0.7],"power":400},
+  {"type":"spot","pos":[2.5,3.5,2.95],"dir":[0,0.5,-1],"azimuth":[0,1,0],"profile":"wallwash","radius":0.03,"color":[1,0.85,0.7],"power":500},
+  {"type":"spot","pos":[3.6,2.2,2.95],"dir":[0,0.5,-1],"profile":"spot_narrow","radius":0.02,"color":[1,0.9,0.8],"power":250},
+  {"type":"spot","pos":[2.6,3.8,1.0],"dir":[0,-1,0],"angle":60,"blend":0.3,"radius":0.02,"color":[1,1,1],"power":120},
+  {"type":"sphere","pos":[4.4,1.0,0.6],"radius":0.06,"color":[0.6,0.8,1.0],"power":60},
+  {"type":"rect","pos":[2.5,3.95,2.88],"size":[4.0,0.03],"u":[1,0,0],"v":[0,0,1],"color":[1,0.72,0.42],"power":150},
+  {"type":"rect","pos":[2.5,2.0,2.99],"size":[1.2,1.2],"u":[1,0,0],"v":[0,-1,0],"color":[1,0.95,0.9],"power":120}
+ ],
+ "cameras":{"stress":{"pos":[2.5,0.15,1.45],"R_cv2world":[[1,0,0],[0,-0.3420,0.9397],[0,-0.9397,-0.3420]],"f_px_long":1000,"long_px":1200,"aspect":1.3333}}}

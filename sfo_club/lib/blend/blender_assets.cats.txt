@@ -1,0 +1,10 @@
+# This is an Asset Catalog Definition file for Blender.
+VERSION 1
+
+aae9cdbf-8473-59f8-ac7b-3ca023a025f3:SFO Club:SFO Club
+572d29d8-7ce5-524d-bcc2-2943411b4217:SFO Club/Decor:SFO Club-Decor
+8fd2d2a2-33a6-5ed4-9be1-91e0c4eaf583:SFO Club/Fixtures:SFO Club-Fixtures
+f769d986-953c-5058-ac46-667934e25164:SFO Club/Fixtures/Ceiling:SFO Club-Fixtures-Ceiling
+082479d3-2ea0-5651-9cda-01f2f9d52c39:SFO Club/Fixtures/Wall:SFO Club-Fixtures-Wall
+3681581f-3902-50d0-831a-72d30a52a54d:SFO Club/Furniture:SFO Club-Furniture
+f6f2bad2-c8c8-523c-8052-1a252d0d887d:SFO Club/Props:SFO Club-Props

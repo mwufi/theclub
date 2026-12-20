@@ -1,0 +1,62 @@
+{
+ "block_table": {
+  "build_s": 1.0,
+  "render_s": 28.0,
+  "tris": 3388,
+  "objects": 1
+ },
+ "block_bench": {
+  "build_s": 0.0,
+  "render_s": 20.7,
+  "tris": 1512,
+  "objects": 1
+ },
+ "block_stool": {
+  "build_s": 0.0,
+  "render_s": 32.9,
+  "tris": 1188,
+  "objects": 1
+ },
+ "block_chair": {
+  "build_s": 0.01,
+  "render_s": 28.2,
+  "tris": 9900,
+  "objects": 2
+ },
+ "block_bed": {
+  "build_s": 0.08,
+  "render_s": 22.6,
+  "tris": 170100,
+  "objects": 6
+ },
+ "block_bookshelf": {
+  "build_s": 0.32,
+  "render_s": 22.2,
+  "tris": 143932,
+  "objects": 123
+ },
+ "block_chest": {
+  "build_s": 0.09,
+  "render_s": 29.4,
+  "tris": 9252,
+  "objects": 5
+ },
+ "block_workbench": {
+  "build_s": 0.02,
+  "render_s": 28.5,
+  "tris": 5320,
+  "objects": 3
+ },
+ "block_rug": {
+  "build_s": 0.05,
+  "render_s": 12.2,
+  "tris": 16632,
+  "objects": 2
+ },
+ "block_planter": {
+  "build_s": 0.26,
+  "render_s": 22.3,
+  "tris": 136092,
+  "objects": 6
+ }
+}

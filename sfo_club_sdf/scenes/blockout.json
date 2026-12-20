@@ -1,0 +1,9 @@
+{
+ "title": "SFO Club work room \u2014 SDF blockout",
+ "modules": [
+  "modules/room_blockout.glsl"
+ ],
+ "include": [
+  "lighting.json"
+ ]
+}

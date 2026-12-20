@@ -1,0 +1,2 @@
+{"title":"S1 white furnace","modules":["s1furnace.glsl"],"env":[1,1,1],"exposure":0,"look":2,"maxBounce":64,"lights":[],
+ "cameras":{"furnace":{"pos":[0,-6,0],"R_cv2world":[[1,0,0],[0,0,1],[0,-1,0]],"f_px_long":900,"long_px":1200,"aspect":3}}}

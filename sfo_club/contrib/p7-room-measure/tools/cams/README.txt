@@ -1,0 +1,1 @@
+Rows of each R = world x,y,z axes in OpenCV camera coords (x right, y down, z forward). l6x/l7x = IMG_49xx (f=1787, principal point = image centre); lv3/lv7 = video frames 3s/7s (f=1575/1560 on 1080x1920 portrait).

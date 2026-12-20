@@ -1,0 +1,2 @@
+{ "name": "sfo-club-sdf", "private": true, "type": "module",
+  "dependencies": { "puppeteer-core": "*", "pngjs": "*" } }

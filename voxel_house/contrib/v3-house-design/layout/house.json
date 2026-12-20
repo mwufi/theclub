@@ -1,0 +1,1383 @@
+{
+ "size": [
+  14,
+  10,
+  10
+ ],
+ "palette": {
+  ".": "air",
+  "P": "oak_planks",
+  "D": "dark_planks",
+  "L": "oak_log",
+  "R": "stone_rough",
+  "S": "stone_smooth",
+  "C": "stone_carved",
+  "B": "brick",
+  "T": "clay_tile",
+  "Q": "quartz",
+  "W": "wool_white",
+  "G": "wool_grey",
+  "g": "glass",
+  "M": "moss_block",
+  "F": "leaves",
+  "E": "packed_earth",
+  "I": "iron",
+  "N": "lantern",
+  "H": "hearth"
+ },
+ "layers": [
+  [
+   "RRRRRRRRRRRRRR",
+   "RPPPPPPPPPPPPR",
+   "RPPPPPPPPPPPPR",
+   "RSSPPPPPPPPPPR",
+   "RSSPPPPPPPPPPR",
+   "RSSPPPPPPPTTTR",
+   "RPPPPPPPPPTTTR",
+   "RPPPPPPPPPTTTR",
+   "RPPPPPPPPPTTTR",
+   "RRRRRRRRRRRRRR"
+  ],
+  [
+   "LLRRRRRRLLRRRL",
+   "R............R",
+   "R............R",
+   "RR...........R",
+   "RH............",
+   "RR..........DR",
+   "R...........IR",
+   "R...........DR",
+   "R....DDDD.DDDR",
+   "LRRRRRRRRRRRRL"
+  ],
+  [
+   "LLggggggLLggSL",
+   "S............S",
+   "S............S",
+   "RR...........S",
+   "RC............",
+   "RR...........B",
+   "S............B",
+   "g............B",
+   "S.....DDD....B",
+   "LSSSSSSSSSBBBL"
+  ],
+  [
+   "LLggggggLLggSL",
+   "S............S",
+   "S............S",
+   "RR...........S",
+   "RC...........S",
+   "RR...........B",
+   "S............g",
+   "g............g",
+   "S......DD....B",
+   "LSSSSSSSSSBgBL"
+  ],
+  [
+   "LLggggggLLSSSL",
+   "S............S",
+   "S............S",
+   "RR...........S",
+   "RR...........S",
+   "RR...........B",
+   "S............B",
+   "S............B",
+   "S.......D....B",
+   "LSSSSSSSSSBBBL"
+  ],
+  [
+   "LLLLLLLLLLLLLL",
+   "L........LPPPL",
+   "L........LPPPL",
+   "RR.......LPPPL",
+   "RR.......LPPPL",
+   "RRLLLLLLLLPPPL",
+   "LPPPPPPPPPPPPL",
+   "LPPPPPPPPPPPPL",
+   "LPPPP....PPPPL",
+   "LLLLLLLLLLLLLL"
+  ],
+  [
+   "LLggggggLLggPL",
+   "P............P",
+   "P............g",
+   "RR...........g",
+   "RR...........P",
+   "RR...........P",
+   "P............P",
+   "g............P",
+   "P............P",
+   "LPggPPPPPPPgPL"
+  ],
+  [
+   "LLggggggLLggPL",
+   "P............P",
+   "P............g",
+   "RR...........g",
+   "RR...........P",
+   "RR...........P",
+   "P............P",
+   "g............P",
+   "P............P",
+   "LPggPPPPPPPgPL"
+  ],
+  [
+   "LLLLLLLLLLPPPL",
+   "P............P",
+   "P.LLLLLLL....P",
+   "RR...........P",
+   "RR...........P",
+   "RR...........P",
+   "P............P",
+   "P............P",
+   "P............P",
+   "LPPPPPPPPPPPPL"
+  ],
+  [
+   "DDDDDDDDDDDDDD",
+   "DDDDDDDDDDDDDD",
+   "DLLLLLLLLLLLLD",
+   "RRDDDDDDDDDDDD",
+   "RRDDDDDDDDDDDD",
+   "RRLLLLLLLLLLLD",
+   "DDDDDDDDDDDDDD",
+   "DDDDDDDDDDDDDD",
+   "DLLLLLLLLLLLLD",
+   "DDDDDDDDDDDDDD"
+  ]
+ ],
+ "subblocks": [
+  {
+   "type": "stair",
+   "at": [
+    4,
+    8,
+    1
+   ],
+   "facing": "+x",
+   "block": "oak_planks"
+  },
+  {
+   "type": "stair",
+   "at": [
+    5,
+    8,
+    2
+   ],
+   "facing": "+x",
+   "block": "oak_planks"
+  },
+  {
+   "type": "stair",
+   "at": [
+    6,
+    8,
+    3
+   ],
+   "facing": "+x",
+   "block": "oak_planks"
+  },
+  {
+   "type": "stair",
+   "at": [
+    7,
+    8,
+    4
+   ],
+   "facing": "+x",
+   "block": "oak_planks"
+  },
+  {
+   "type": "stair",
+   "at": [
+    8,
+    8,
+    5
+   ],
+   "facing": "+x",
+   "block": "oak_planks"
+  },
+  {
+   "type": "post",
+   "at": [
+    5,
+    5,
+    1
+   ],
+   "axis": "z",
+   "length": 4,
+   "block": "oak_log"
+  },
+  {
+   "type": "post",
+   "at": [
+    9,
+    5,
+    1
+   ],
+   "axis": "z",
+   "length": 4,
+   "block": "oak_log"
+  },
+  {
+   "type": "pane",
+   "at": [
+    12,
+    5,
+    2
+   ],
+   "facing": "+z",
+   "align": "-z",
+   "block": "quartz"
+  },
+  {
+   "type": "pane",
+   "at": [
+    12,
+    7,
+    2
+   ],
+   "facing": "+z",
+   "align": "-z",
+   "block": "quartz"
+  },
+  {
+   "type": "pane",
+   "at": [
+    12,
+    8,
+    2
+   ],
+   "facing": "+z",
+   "align": "-z",
+   "block": "quartz"
+  },
+  {
+   "type": "pane",
+   "at": [
+    11,
+    8,
+    2
+   ],
+   "facing": "+z",
+   "align": "-z",
+   "block": "quartz"
+  },
+  {
+   "type": "pane",
+   "at": [
+    10,
+    8,
+    2
+   ],
+   "facing": "+z",
+   "align": "-z",
+   "block": "quartz"
+  },
+  {
+   "type": "pane",
+   "at": [
+    12,
+    6,
+    2
+   ],
+   "facing": "+z",
+   "align": "-z",
+   "block": "iron"
+  },
+  {
+   "type": "slab",
+   "at": [
+    10,
+    8,
+    3
+   ],
+   "half": "top",
+   "block": "dark_planks"
+  },
+  {
+   "type": "slab",
+   "at": [
+    11,
+    8,
+    3
+   ],
+   "half": "top",
+   "block": "dark_planks"
+  },
+  {
+   "type": "slab",
+   "at": [
+    10,
+    1,
+    1
+   ],
+   "half": "bottom",
+   "block": "wool_grey"
+  },
+  {
+   "type": "slab",
+   "at": [
+    11,
+    1,
+    1
+   ],
+   "half": "bottom",
+   "block": "wool_grey"
+  },
+  {
+   "type": "slab",
+   "at": [
+    2,
+    3,
+    1
+   ],
+   "half": "bottom",
+   "block": "stone_smooth"
+  },
+  {
+   "type": "slab",
+   "at": [
+    2,
+    4,
+    1
+   ],
+   "half": "bottom",
+   "block": "stone_smooth"
+  },
+  {
+   "type": "slab",
+   "at": [
+    2,
+    5,
+    1
+   ],
+   "half": "bottom",
+   "block": "stone_smooth"
+  },
+  {
+   "type": "post",
+   "at": [
+    2,
+    3,
+    2
+   ],
+   "axis": "y",
+   "length": 3,
+   "align": "-x,-z",
+   "block": "oak_log",
+   "note": "mantel beam 0.25 x 0.25 x 3 m, top at z=2.25"
+  },
+  {
+   "type": "pane",
+   "at": [
+    13,
+    4,
+    1
+   ],
+   "facing": "-x",
+   "align": "+x",
+   "block": "dark_planks"
+  },
+  {
+   "type": "pane",
+   "at": [
+    13,
+    4,
+    2
+   ],
+   "facing": "-x",
+   "align": "+x",
+   "block": "dark_planks"
+  },
+  {
+   "type": "fence",
+   "at": [
+    2,
+    5,
+    6
+   ],
+   "axis": "x",
+   "block": "oak_planks"
+  },
+  {
+   "type": "fence",
+   "at": [
+    3,
+    5,
+    6
+   ],
+   "axis": "x",
+   "block": "oak_planks"
+  },
+  {
+   "type": "fence",
+   "at": [
+    4,
+    5,
+    6
+   ],
+   "axis": "x",
+   "block": "oak_planks"
+  },
+  {
+   "type": "fence",
+   "at": [
+    5,
+    5,
+    6
+   ],
+   "axis": "x",
+   "block": "oak_planks"
+  },
+  {
+   "type": "fence",
+   "at": [
+    6,
+    5,
+    6
+   ],
+   "axis": "x",
+   "block": "oak_planks"
+  },
+  {
+   "type": "fence",
+   "at": [
+    7,
+    5,
+    6
+   ],
+   "axis": "x",
+   "block": "oak_planks"
+  },
+  {
+   "type": "fence",
+   "at": [
+    8,
+    5,
+    6
+   ],
+   "axis": "x",
+   "block": "oak_planks"
+  },
+  {
+   "type": "fence",
+   "at": [
+    9,
+    1,
+    6
+   ],
+   "axis": "y",
+   "block": "oak_planks"
+  },
+  {
+   "type": "fence",
+   "at": [
+    9,
+    2,
+    6
+   ],
+   "axis": "y",
+   "block": "oak_planks"
+  },
+  {
+   "type": "fence",
+   "at": [
+    9,
+    3,
+    6
+   ],
+   "axis": "y",
+   "block": "oak_planks"
+  },
+  {
+   "type": "fence",
+   "at": [
+    9,
+    4,
+    6
+   ],
+   "axis": "y",
+   "block": "oak_planks"
+  },
+  {
+   "type": "fence",
+   "at": [
+    5,
+    7,
+    6
+   ],
+   "axis": "x",
+   "block": "oak_planks",
+   "align": "-y"
+  },
+  {
+   "type": "fence",
+   "at": [
+    6,
+    7,
+    6
+   ],
+   "axis": "x",
+   "block": "oak_planks",
+   "align": "-y"
+  },
+  {
+   "type": "fence",
+   "at": [
+    7,
+    7,
+    6
+   ],
+   "axis": "x",
+   "block": "oak_planks",
+   "align": "-y"
+  },
+  {
+   "type": "fence",
+   "at": [
+    4,
+    8,
+    6
+   ],
+   "axis": "y",
+   "block": "oak_planks"
+  }
+ ],
+ "props": [
+  {
+   "asset": "block_rug",
+   "at": [
+    4.3,
+    4.5,
+    1.0
+   ],
+   "rot_z": 0.0,
+   "params": {
+    "w": 2.0,
+    "d": 3.0
+   }
+  },
+  {
+   "asset": "block_chair",
+   "at": [
+    4.0,
+    2.6,
+    1.0
+   ],
+   "rot_z": -2.3832,
+   "params": {}
+  },
+  {
+   "asset": "block_chair",
+   "at": [
+    4.0,
+    6.4,
+    1.0
+   ],
+   "rot_z": -0.7584,
+   "params": {}
+  },
+  {
+   "asset": "block_bench",
+   "at": [
+    5.6,
+    4.5,
+    1.0
+   ],
+   "rot_z": -1.5708,
+   "params": {
+    "w": 2.0
+   }
+  },
+  {
+   "asset": "block_table",
+   "at": [
+    3.9,
+    4.5,
+    1.0
+   ],
+   "rot_z": 0.0,
+   "params": {
+    "w": 1.0,
+    "d": 0.6,
+    "h": 0.42,
+    "top": "dark_planks"
+   }
+  },
+  {
+   "asset": "book_stack",
+   "at": [
+    3.75,
+    4.35,
+    1.42
+   ],
+   "rot_z": 0.3,
+   "params": {
+    "count": 3,
+    "seed": 4
+   }
+  },
+  {
+   "asset": "decor_bowl_amber",
+   "at": [
+    4.05,
+    4.7,
+    1.42
+   ],
+   "rot_z": 0.0,
+   "params": {}
+  },
+  {
+   "asset": "potted_fern",
+   "at": [
+    2.4,
+    1.45,
+    1.0
+   ],
+   "rot_z": 0.6,
+   "params": {
+    "seed": 21,
+    "pot_height": 0.32,
+    "habit": "boston"
+   }
+  },
+  {
+   "asset": "potted_fern",
+   "at": [
+    7.5,
+    1.45,
+    1.0
+   ],
+   "rot_z": 2.1,
+   "params": {
+    "seed": 5,
+    "pot_height": 0.28
+   }
+  },
+  {
+   "asset": "block_planter",
+   "at": [
+    7.5,
+    4.0,
+    1.0
+   ],
+   "rot_z": 0.0,
+   "params": {
+    "size": 1.0,
+    "seed": 9
+   }
+  },
+  {
+   "asset": "block_chest",
+   "at": [
+    2.4,
+    6.4,
+    1.0
+   ],
+   "rot_z": 1.5708,
+   "params": {}
+  },
+  {
+   "asset": "vase_ceramic",
+   "at": [
+    2.12,
+    3.45,
+    2.25
+   ],
+   "rot_z": 0.0,
+   "params": {
+    "style": "pedestal",
+    "height": 0.26
+   }
+  },
+  {
+   "asset": "glass_votive_smoke",
+   "at": [
+    2.12,
+    3.85,
+    2.25
+   ],
+   "rot_z": 0.0,
+   "params": {}
+  },
+  {
+   "asset": "glass_votive_smoke",
+   "at": [
+    2.12,
+    5.15,
+    2.25
+   ],
+   "rot_z": 0.0,
+   "params": {}
+  },
+  {
+   "asset": "stacked_stones_decor",
+   "at": [
+    2.12,
+    5.5,
+    2.25
+   ],
+   "rot_z": 0.0,
+   "params": {
+    "count": 4,
+    "seed": 8
+   }
+  },
+  {
+   "asset": "small_framed_art",
+   "at": [
+    2.06,
+    4.05,
+    2.25
+   ],
+   "rot_z": 1.5708,
+   "params": {
+    "lean_deg": 8
+   }
+  },
+  {
+   "asset": "framed_print",
+   "at": [
+    2.0,
+    4.5,
+    2.75
+   ],
+   "rot_z": 1.5708,
+   "params": {
+    "size": 0.75,
+    "art": "print_tree_ring"
+   }
+  },
+  {
+   "asset": "block_table",
+   "at": [
+    7.0,
+    6.65,
+    1.0
+   ],
+   "rot_z": 0.0,
+   "params": {
+    "w": 2.0,
+    "d": 0.9,
+    "h": 0.75,
+    "top": "oak_planks"
+   }
+  },
+  {
+   "asset": "block_chair",
+   "at": [
+    6.5,
+    5.85,
+    1.0
+   ],
+   "rot_z": 3.1416,
+   "params": {}
+  },
+  {
+   "asset": "block_chair",
+   "at": [
+    7.5,
+    5.85,
+    1.0
+   ],
+   "rot_z": 3.1416,
+   "params": {}
+  },
+  {
+   "asset": "block_bench",
+   "at": [
+    7.0,
+    7.45,
+    1.0
+   ],
+   "rot_z": 0.0,
+   "params": {
+    "w": 1.75
+   }
+  },
+  {
+   "asset": "water_glass",
+   "at": [
+    6.6,
+    6.5,
+    1.75
+   ],
+   "rot_z": 0.0,
+   "params": {}
+  },
+  {
+   "asset": "water_glass",
+   "at": [
+    7.45,
+    6.55,
+    1.75
+   ],
+   "rot_z": 0.0,
+   "params": {
+    "fill": 0.3
+   }
+  },
+  {
+   "asset": "vase_ceramic",
+   "at": [
+    7.0,
+    6.8,
+    1.75
+   ],
+   "rot_z": 0.0,
+   "params": {
+    "style": "bud",
+    "height": 0.18
+   }
+  },
+  {
+   "asset": "framed_print",
+   "at": [
+    0.99,
+    6.0,
+    2.3
+   ],
+   "rot_z": 1.5708,
+   "params": {
+    "size": 0.6
+   }
+  },
+  {
+   "asset": "decor_bowl_amber",
+   "at": [
+    12.5,
+    5.4,
+    2.062
+   ],
+   "rot_z": 0.0,
+   "params": {}
+  },
+  {
+   "asset": "vase_ceramic",
+   "at": [
+    12.55,
+    7.7,
+    2.062
+   ],
+   "rot_z": 0.0,
+   "params": {
+    "style": "cylinder",
+    "height": 0.22
+   }
+  },
+  {
+   "asset": "potted_fern",
+   "at": [
+    10.4,
+    8.55,
+    2.062
+   ],
+   "rot_z": 0.0,
+   "params": {
+    "seed": 33,
+    "pot_height": 0.14,
+    "fronds": 36
+   }
+  },
+  {
+   "asset": "water_glass",
+   "at": [
+    11.3,
+    8.5,
+    2.062
+   ],
+   "rot_z": 0.0,
+   "params": {
+    "fill": 0.0
+   }
+  },
+  {
+   "asset": "book_stack",
+   "at": [
+    10.5,
+    8.7,
+    3.5
+   ],
+   "rot_z": 0.0,
+   "params": {
+    "count": 4,
+    "seed": 12
+   }
+  },
+  {
+   "asset": "vase_ceramic",
+   "at": [
+    11.5,
+    8.7,
+    3.5
+   ],
+   "rot_z": 0.0,
+   "params": {
+    "style": "bowl",
+    "height": 0.1
+   }
+  },
+  {
+   "asset": "block_workbench",
+   "at": [
+    10.55,
+    6.5,
+    1.0
+   ],
+   "rot_z": 1.5708,
+   "params": {
+    "w": 1.5,
+    "note": "kitchen island / prep table"
+   }
+  },
+  {
+   "asset": "block_bookshelf",
+   "at": [
+    12.812,
+    1.5,
+    1.0
+   ],
+   "rot_z": -1.5708,
+   "params": {
+    "seed": 10
+   }
+  },
+  {
+   "asset": "block_bookshelf",
+   "at": [
+    12.812,
+    2.5,
+    1.0
+   ],
+   "rot_z": -1.5708,
+   "params": {
+    "seed": 20
+   }
+  },
+  {
+   "asset": "block_bookshelf",
+   "at": [
+    12.812,
+    3.5,
+    1.0
+   ],
+   "rot_z": -1.5708,
+   "params": {
+    "seed": 30
+   }
+  },
+  {
+   "asset": "book_stack",
+   "at": [
+    10.3,
+    1.5,
+    1.5
+   ],
+   "rot_z": 0.2,
+   "params": {
+    "count": 2,
+    "seed": 3
+   }
+  },
+  {
+   "asset": "stacked_stones_decor",
+   "at": [
+    11.75,
+    1.35,
+    1.5
+   ],
+   "rot_z": 0.0,
+   "params": {
+    "count": 5,
+    "seed": 2
+   }
+  },
+  {
+   "asset": "block_chair",
+   "at": [
+    10.6,
+    3.2,
+    1.0
+   ],
+   "rot_z": 1.0075,
+   "params": {
+    "style": "reading"
+   }
+  },
+  {
+   "asset": "potted_fern",
+   "at": [
+    9.5,
+    1.4,
+    1.0
+   ],
+   "rot_z": 0.0,
+   "params": {
+    "seed": 44,
+    "pot_height": 0.36,
+    "habit": "upright"
+   }
+  },
+  {
+   "asset": "block_bed",
+   "at": [
+    11.5,
+    8.0,
+    6.0
+   ],
+   "rot_z": 0.0,
+   "params": {
+    "w": 2.0
+   }
+  },
+  {
+   "asset": "block_chest",
+   "at": [
+    11.5,
+    6.6,
+    6.0
+   ],
+   "rot_z": 0.0,
+   "params": {}
+  },
+  {
+   "asset": "block_rug",
+   "at": [
+    11.0,
+    3.9,
+    6.0
+   ],
+   "rot_z": 0.0,
+   "params": {
+    "w": 2.0,
+    "d": 3.0
+   }
+  },
+  {
+   "asset": "block_bookshelf",
+   "at": [
+    12.812,
+    1.5,
+    6.0
+   ],
+   "rot_z": -1.5708,
+   "params": {
+    "seed": 61
+   }
+  },
+  {
+   "asset": "block_bookshelf",
+   "at": [
+    12.812,
+    2.5,
+    6.0
+   ],
+   "rot_z": -1.5708,
+   "params": {
+    "seed": 62
+   }
+  },
+  {
+   "asset": "block_chair",
+   "at": [
+    10.3,
+    2.2,
+    6.0
+   ],
+   "rot_z": 0.3906,
+   "params": {
+    "style": "reading"
+   }
+  },
+  {
+   "asset": "potted_fern",
+   "at": [
+    9.6,
+    8.5,
+    6.0
+   ],
+   "rot_z": 0.0,
+   "params": {
+    "seed": 71,
+    "pot_height": 0.3
+   }
+  },
+  {
+   "asset": "small_framed_art",
+   "at": [
+    12.98,
+    7.6,
+    7.15
+   ],
+   "rot_z": -1.5708,
+   "params": {
+    "w": 0.3,
+    "h": 0.4,
+    "lean_deg": 0
+   }
+  },
+  {
+   "asset": "block_table",
+   "at": [
+    2.6,
+    8.35,
+    6.0
+   ],
+   "rot_z": 0.0,
+   "params": {
+    "w": 1.4,
+    "d": 0.6,
+    "h": 0.75,
+    "top": "dark_planks"
+   }
+  },
+  {
+   "asset": "block_chair",
+   "at": [
+    2.6,
+    7.6,
+    6.0
+   ],
+   "rot_z": 3.1416,
+   "params": {}
+  },
+  {
+   "asset": "book_stack",
+   "at": [
+    2.05,
+    8.45,
+    6.75
+   ],
+   "rot_z": 0.0,
+   "params": {
+    "count": 3,
+    "seed": 19
+   }
+  },
+  {
+   "asset": "block_bookshelf",
+   "at": [
+    1.188,
+    6.5,
+    6.0
+   ],
+   "rot_z": 1.5708,
+   "params": {
+    "seed": 71
+   }
+  },
+  {
+   "asset": "block_bookshelf",
+   "at": [
+    1.188,
+    7.5,
+    6.0
+   ],
+   "rot_z": 1.5708,
+   "params": {
+    "seed": 72
+   }
+  },
+  {
+   "asset": "potted_fern",
+   "at": [
+    7.6,
+    6.4,
+    6.0
+   ],
+   "rot_z": 0.0,
+   "params": {
+    "seed": 88,
+    "pot_height": 0.3
+   }
+  }
+ ],
+ "lights": [
+  {
+   "kind": "hearth",
+   "at": [
+    1.5,
+    4.5,
+    1.1
+   ],
+   "kelvin": 1900
+  },
+  {
+   "kind": "lantern",
+   "at": [
+    3.5,
+    2.5,
+    6.2
+   ],
+   "hang_from_z": 8.0,
+   "note": "chain from tie beam"
+  },
+  {
+   "kind": "lantern",
+   "at": [
+    6.0,
+    2.5,
+    6.2
+   ],
+   "hang_from_z": 8.0
+  },
+  {
+   "kind": "lantern",
+   "at": [
+    7.0,
+    6.65,
+    3.9
+   ],
+   "hang_from_z": 5.0,
+   "note": "over the dining table"
+  },
+  {
+   "kind": "lantern",
+   "at": [
+    10.8,
+    2.3,
+    4.3
+   ],
+   "hang_from_z": 5.0,
+   "note": "nook reading light"
+  },
+  {
+   "kind": "lantern",
+   "at": [
+    11.8,
+    8.55,
+    2.0625
+   ],
+   "note": "counter lantern"
+  },
+  {
+   "kind": "lantern",
+   "at": [
+    3.25,
+    8.45,
+    6.75
+   ],
+   "note": "desk lantern"
+  },
+  {
+   "kind": "lantern",
+   "at": [
+    9.7,
+    7.0,
+    8.0
+   ],
+   "hang_from_z": 9.0,
+   "note": "bedside"
+  }
+ ],
+ "cameras": [
+  {
+   "name": "cam_great_wide",
+   "loc": [
+    8.6,
+    1.35,
+    2.7
+   ],
+   "look_at": [
+    1.8,
+    5.2,
+    3.3
+   ],
+   "lens_mm": 18
+  },
+  {
+   "name": "cam_hearth",
+   "loc": [
+    6.4,
+    4.5,
+    2.25
+   ],
+   "look_at": [
+    1.8,
+    4.5,
+    2.55
+   ],
+   "lens_mm": 28
+  },
+  {
+   "name": "cam_kitchen",
+   "loc": [
+    9.7,
+    3.5,
+    2.6
+   ],
+   "look_at": [
+    12.3,
+    7.2,
+    2.0
+   ],
+   "lens_mm": 20
+  },
+  {
+   "name": "cam_nook",
+   "loc": [
+    7.6,
+    4.4,
+    2.5
+   ],
+   "look_at": [
+    12.2,
+    2.2,
+    2.1
+   ],
+   "lens_mm": 24
+  },
+  {
+   "name": "cam_loft_down",
+   "loc": [
+    10.05,
+    4.0,
+    7.75
+   ],
+   "look_at": [
+    2.4,
+    4.0,
+    2.5
+   ],
+   "lens_mm": 20,
+   "note": "standing at the loft rail over the nook, looking down across the void to the hearth"
+  },
+  {
+   "name": "cam_detail_mantel",
+   "loc": [
+    2.95,
+    3.15,
+    2.62
+   ],
+   "look_at": [
+    2.12,
+    3.6,
+    2.38
+   ],
+   "lens_mm": 50,
+   "note": "~0.6 m frame on the mantel vase and votive; f/2.8 focus on look_at"
+  }
+ ],
+ "meta": {
+  "name": "hearth_house",
+  "version": 1,
+  "units": "m, 1 block = 1 m, Z up",
+  "floors_z": {
+   "ground": 1.0,
+   "loft": 6.0,
+   "ceiling": 9.0
+  },
+  "window_wall": "south (y=0), two-storey glass x=2..7; sun should come from -Y",
+  "rot_convention": "rot_z radians; 0 = asset front faces -Y (assets.py)",
+  "rooms": {
+   "great_room": "x1-8 y1-4 double height + y5-8 under loft (dining, stair)",
+   "hearth": "west wall x0-1 y3-5, firebox (1,4,1)",
+   "kitchen": "x10-12 y5-8 under loft, terracotta floor, brick walls",
+   "nook": "x10-12 y1-4 under loft, window seat + built-in shelves on x=12",
+   "loft": "k=6-8 over x9-12 y1-8 (bedroom) and x1-8 y5-8 (desk gallery)",
+   "stair": "y=8, x4->8 rising +x, arrive at (9,8) on the loft"
+  }
+ }
+}

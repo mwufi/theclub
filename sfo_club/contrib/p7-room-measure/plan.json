@@ -1,0 +1,326 @@
+{
+ "frame": "SPEC frame: metres, x along desk wall from the lattice-wall base line (x=0), y from storefront glass line (y=0) to desk wall, z up from floor",
+ "confidence_scale": "high = +-3%/+-0.10 m, medium = +-0.25 m, low = shape/topology only",
+ "room": {
+  "desk_wall": {
+   "y": 6.64,
+   "x": [
+    0.0,
+    6.2
+   ],
+   "conf": "medium (+-0.3 m in y; x-extent +-0.15)"
+  },
+  "lattice_wall": {
+   "x": 0.0,
+   "y": [
+    0.0,
+    6.64
+   ],
+   "note": "x=0 is the black base / lattice front line seen on the floor; stone face ~0.1 m behind",
+   "conf": "high"
+  },
+  "end_wall": {
+   "x": 6.2,
+   "y": [
+    4.64,
+    6.64
+   ],
+   "finish": "slat panels (NOT stone); credenza + 2 floating shelves on it",
+   "conf": "medium"
+  },
+  "slat_wall": {
+   "from": [
+    6.2,
+    4.64
+   ],
+   "to": [
+    2.1,
+    2.45
+   ],
+   "bow_toward_desks_max": 0.1,
+   "mean_angle_deg_from_x": 28,
+   "points": [
+    [
+     6.2,
+     4.64
+    ],
+    [
+     5.4,
+     4.2
+    ],
+    [
+     4.5,
+     3.72
+    ],
+    [
+     3.55,
+     3.22
+    ],
+    [
+     2.63,
+     2.76
+    ],
+    [
+     2.1,
+     2.45
+    ]
+   ],
+   "free_end": "flat slat-clad end ~0.15-0.25 thick, small white-topped waste counter at its tip",
+   "conf": "medium for ends (+-0.2), low for curvature"
+  },
+  "storefront": {
+   "y": 0.0,
+   "door_opening_x": [
+    0.09,
+    0.96
+   ],
+   "fixed_panel_x": [
+    1.0,
+    1.92
+   ],
+   "corner_x": 1.97,
+   "return": {
+    "start": [
+     1.97,
+     0.0
+    ],
+    "direction_deg": 45,
+    "visible_length_m": 0.8,
+    "note": "runs off behind the slat wall"
+   },
+   "head_z": 2.95,
+   "glass_door_top_z": 2.85,
+   "frosted_band": "unchanged (not measured)",
+   "conf": "high for widths, medium for corner/return"
+  }
+ },
+ "heights": {
+  "camera_hc_photos": [
+   1.6,
+   1.62
+  ],
+  "desk_top": 0.74,
+  "soffit_underside_z": 3.0,
+  "acoustic_field_z": 3.12,
+  "print_center_z": 1.59,
+  "outlet_center_z": 0.95,
+  "credenza_top_z": 0.87,
+  "bench_top_z": 0.45,
+  "conf": "field z high (+-0.08, from 2x4 ft tiles); soffit medium (+-0.1)"
+ },
+ "furniture": {
+  "desks": {
+   "count": 3,
+   "x": [
+    0.18,
+    4.84
+   ],
+   "each_w": 1.55,
+   "depth": 0.66,
+   "y": [
+    5.98,
+    6.64
+   ],
+   "conf": "high in x (+-0.08), medium depth"
+  },
+  "prints": {
+   "centers_x": [
+    0.89,
+    2.49,
+    4.02
+   ],
+   "center_z": 1.59,
+   "outer_size": 0.77,
+   "conf": "high"
+  },
+  "outlet_plates": "midway duplex + data plate pairs (79x124 mm measured), centre z 0.95, under/between prints",
+  "credenza": {
+   "against": "end wall",
+   "x": [
+    5.65,
+    6.2
+   ],
+   "y": [
+    4.7,
+    6.64
+   ],
+   "length": 1.95,
+   "depth": 0.55,
+   "height": 0.87,
+   "conf": "medium"
+  },
+  "bench": {
+   "follows": "slat wall, room side",
+   "front_edge_pts": [
+    [
+     1.59,
+     2.5
+    ],
+    [
+     1.72,
+     2.66
+    ],
+    [
+     2.05,
+     2.92
+    ],
+    [
+     2.42,
+     3.16
+    ],
+    [
+     2.93,
+     3.39
+    ],
+    [
+     3.36,
+     3.6
+    ],
+    [
+     3.54,
+     3.68
+    ]
+   ],
+   "depth": 0.42,
+   "height": 0.45,
+   "rounded_end": "toward storefront, at x~1.55",
+   "far_end_x": 3.6,
+   "conf": "high (two photos agree to +-0.05)"
+  },
+  "carpet_edge": {
+   "pts": [
+    [
+     0.0,
+     3.13
+    ],
+    [
+     1.98,
+     4.02
+    ],
+    [
+     3.06,
+     4.5
+    ],
+    [
+     3.96,
+     4.91
+    ],
+    [
+     4.78,
+     5.28
+    ],
+    [
+     5.17,
+     5.66
+    ],
+    [
+     5.3,
+     6.1
+    ],
+    [
+     5.3,
+     6.64
+    ]
+   ],
+   "note": "carpet on the desk side; LVP between carpet and slat wall/storefront",
+   "conf": "medium"
+  }
+ },
+ "ceiling": {
+  "tiles": "2x4 ft (0.61 x 1.22), long side along x",
+  "grid_lines_x": [
+   1.7,
+   2.92,
+   4.13,
+   5.35
+  ],
+  "grid_lines_y": [
+   3.74,
+   4.35,
+   4.97,
+   5.59
+  ],
+  "fixtures_xy": {
+   "square_supply_diffuser_2x2": [
+    2.19,
+    5.9
+   ],
+   "smoke_detector_a": [
+    2.02,
+    5.39
+   ],
+   "small_sensor": [
+    2.84,
+    5.39
+   ],
+   "downlight_a": [
+    3.65,
+    5.36
+   ],
+   "speaker_round_a": [
+    4.76,
+    6.0
+   ],
+   "smoke_detector_b": [
+    5.22,
+    5.39
+   ],
+   "downlight_b": [
+    5.67,
+    5.36
+   ],
+   "speaker_round_b": [
+    1.78,
+    4.71
+   ],
+   "fire_strobe": [
+    1.59,
+    4.02
+   ],
+   "return_grille_rect": [
+    [
+     1.11,
+     4.45
+    ],
+    [
+     1.56,
+     5.01
+    ]
+   ]
+  },
+  "soffit_width_desk_wall": "0.35-0.45",
+  "conf": "medium (+-0.15)"
+ },
+ "cameras": {
+  "IMG_4964": [
+   0.68,
+   1.71,
+   1.62
+  ],
+  "IMG_4965": [
+   1.38,
+   1.68,
+   1.6
+  ],
+  "IMG_4963": [
+   0.4,
+   2.43,
+   1.6
+  ],
+  "IMG_4974": [
+   3.35,
+   4.85,
+   1.62
+  ],
+  "video_t3": [
+   2.25,
+   4.6,
+   1.7
+  ],
+  "video_t7": [
+   0.45,
+   4.3,
+   1.7
+  ]
+ }
+}
