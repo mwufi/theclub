@@ -1,0 +1,535 @@
+{
+ "frame": "metres, z up. Origin = centre of the work-room glass door threshold (main-room side). +y = straight out of the door (toward the bar's back wall / phone rooms); +x = to your right as you step out. Window wall is on the -x side, stair/fireplace on the +x side.",
+ "confidence_scale": "high = +-0.15 m; medium = +-0.5 m; low = +-1.5 m or shape/topology only",
+ "scale_note": "Scale comes from the work-room storefront (P7: door 0.87 m clear, fixed panel 0.92 m) seen in IMG_4975 plus a 1.6 m standing camera height elsewhere. Global positions far from the door (bar, 2nd oval, back wall) are triangulated through the chandelier, exit signs, kitchen door and a back-bar TV across 6 photos; expect +-1.5 m there. Local dimensions (bar length, coffer module, heights) are +-10%.",
+ "lens": "all photos: iPhone 1x lens, f = 1787 px on the 2576 px side, principal point at image centre (verified by vanishing points, the 45 deg storefront return and horizon/head-height checks). Video stills: f ~ 1750 px on the 2134 px side.",
+ "work_room": {
+  "x": [
+   -5.7,
+   0.5
+  ],
+  "y": [
+   -6.64,
+   0.0
+  ],
+  "door_opening_x": [
+   -0.435,
+   0.435
+  ],
+  "storefront_corner_x": -1.445,
+  "storefront_return": "45 deg toward -x,-y from x=-1.445",
+  "source": "P7 (sfo_club/contrib/p7-room-measure), mirrored into this frame: x_main = -(x_p7 - 0.525), y_main = -y_p7",
+  "conf": "high"
+ },
+ "entry_path": {
+  "material": "white marble elongated-hex tile",
+  "from_door": "strip y 0 -> ~1.5 in front of the door, running +x toward the stair top / checkout, and branching north along the buffet front (IMG_4986)",
+  "conf": "medium near the door (IMG_4975 floor), low beyond"
+ },
+ "big_star_oval": {
+  "centre": [
+   -1.8,
+   5.6
+  ],
+  "semi_axes": [
+   4.2,
+   5.3
+  ],
+  "major_axis_deg_from_x": 0,
+  "field_z": 3.45,
+  "soffit_band_underside_z": 3.24,
+  "edge_points_xy": [
+   [
+    1.07,
+    1.71
+   ],
+   [
+    1.65,
+    3.69
+   ],
+   [
+    -1.08,
+    10.49
+   ],
+   [
+    -3.88,
+    11.78
+   ],
+   [
+    -3.25,
+    9.79
+   ],
+   [
+    -6.72,
+    6.31
+   ],
+   [
+    -0.5,
+    0.2
+   ]
+  ],
+  "rim": "perforated field turns down into a white drywall band with an LED cove at the field edge; a second cove at the band's outer edge (IMG_4976)",
+  "note": "near (south) edge reaches the work-room storefront line; field visible directly above the door from IMG_4975",
+  "fit": "axis-aligned ellipse through rim points from IMG_4975 (fixed camera) and IMG_4985, constrained to stay clear of the work room; rim points scatter +-0.8 m",
+  "conf": "centre/axes low-medium (+-1 m); field z medium (+-0.15, assumed 0.2 above the measured band)"
+ },
+ "second_star_oval": {
+  "centre": [
+   -3.8,
+   19.5
+  ],
+  "semi_axes": [
+   5.0,
+   3.8
+  ],
+  "major_axis_deg_from_x": 0,
+  "near_rim_y": 15.6,
+  "chandelier_centre": [
+   -4.65,
+   20.2,
+   2.4
+  ],
+  "chandelier_diameter": 1.0,
+  "inner_drum": "round drum ~3 m dia over the chandelier",
+  "conf": "low (+-1.5 m); chandelier xy medium-low (seen from 4 photos)"
+ },
+ "back_wall_phone_rooms": {
+  "y": 23.5,
+  "x": [
+   -7.0,
+   3.0
+  ],
+  "items": "dark-framed phone rooms with tree-ring etched glass, louvered wood panels, white columns, exit sign at (-0.06, 17.3?)",
+  "conf": "low"
+ },
+ "bar_zone": {
+  "x": [
+   -21.0,
+   -9.0
+  ],
+  "y": [
+   6.0,
+   22.5
+  ],
+  "ceiling": "coffered wood field",
+  "coffers": {
+   "pattern": "running bond: rows of coffers along x, each row offset by half a coffer",
+   "module_x": 2.15,
+   "module_y": 1.15,
+   "beam_bottom_z": 2.9,
+   "lid_z": 3.2,
+   "conf": "module +-10%, z +-0.15"
+  },
+  "columns": {
+   "size": 0.8,
+   "finish": "dark ribbed glazed tile",
+   "known": [
+    [
+     -8.2,
+     13.7
+    ],
+    [
+     -9.0,
+     19.5
+    ]
+   ],
+   "window_row_x": -18.5,
+   "grid": "~5.5-6 m",
+   "conf": "low; two columns stand near the window (IMG_4987), two at the east edge facing the star room (IMG_4985)"
+  },
+  "conf": "extent low (+-1.5 m)"
+ },
+ "bar": {
+  "back_bar_wall_y": 22.0,
+  "bar_front_y": 21.0,
+  "bar_x": [
+   -19.6,
+   -10.2
+  ],
+  "length": 9.4,
+  "top_z": 1.07,
+  "depth": 0.75,
+  "west_end_to_window": 1.4,
+  "east_end": "curved return by the kitchen swing doors (door pair at x ~ -10.3 .. -9.3, top z ~2.15)",
+  "neon_soffit": {
+   "bottom_z": 2.6,
+   "front_y": 20.3,
+   "east_end": "rounded corner over the kitchen doors"
+  },
+  "back_bar_tvs_centre_x": [
+   -16.0,
+   -11.5
+  ],
+  "stools": "~12 tan stools along the bar front",
+  "floor_strip": "white penny/hex mosaic with black dots + black border, ~1.2 m wide along the bar front (IMG_4991/4992)",
+  "conf": "length medium (+-0.8); position low (+-1.5)"
+ },
+ "window_wall": {
+  "x": -21.0,
+  "y": [
+   6.0,
+   22.0
+  ],
+  "head_z": 2.75,
+  "note": "floor-to-ceiling glazing over the concourse walkway; ledge/rail line ~1.1 m (IMG_4987/4992)",
+  "conf": "low (+-1.5)"
+ },
+ "mural_wall": {
+  "y": 6.0,
+  "x": [
+   -21.0,
+   -5.6
+  ],
+  "faces": "+y (into the bar zone)",
+  "soffit": "dark venetian-plaster curved soffit above, bottom ~2.4, with a wood fascia and amber cove on its north edge",
+  "banquette": "dark green channel-tufted along its foot",
+  "east_end": "white block end face at x ~ -5.6 (in line with the work room west wall) carrying a TV (centre ~ (-5.6, 4.6, 1.7)) facing +x into the star room",
+  "behind": "unknown (south side, between the bar zone and the work room)",
+  "conf": "low"
+ },
+ "cube_bookcase": {
+  "line": [
+   [
+    -9.0,
+    9.0
+   ],
+   [
+    -9.0,
+    13.2
+   ]
+  ],
+  "faces": "-x (bar zone)",
+  "height_with_planter": 1.85,
+  "next_to_column": [
+   -8.2,
+   13.7
+  ],
+  "conf": "low"
+ },
+ "buffet": {
+  "front_line": [
+   [
+    4.0,
+    8.6
+   ],
+   [
+    5.0,
+    9.5
+   ],
+   [
+    5.5,
+    12.0
+   ],
+   [
+    5.5,
+    18.0
+   ]
+  ],
+  "counter_z": 0.9,
+  "back_wall_x": 7.5,
+  "items": "wood-wrapped curved bulkhead with cove over it; menu totems; kitchen/back-of-house doors; shimmer wallcovering",
+  "conf": "south end medium-low (IMG_4986); run length low"
+ },
+ "fireplace_nook": {
+  "x": [
+   7.0,
+   12.0
+  ],
+  "y": [
+   -0.8,
+   5.0
+  ],
+  "cove_oval": {
+   "centre": [
+    9.3,
+    2.2
+   ],
+   "semi_axes": [
+    2.0,
+    1.25
+   ],
+   "z": 3.0
+  },
+  "fireplace": "hanging cone fireplace at ~ (9.0, 2.0)",
+  "banquette": "curved grey banquette backing onto a fern trough on a white marble ledge, glass rail beyond (overlooks the stair void)",
+  "diamond_wood_wall": "along the nook's south side (y ~ -0.8), continuing down the stair (IMG_5038)",
+  "conf": "topology high (Zen + stair photos); position low"
+ },
+ "stair_void": {
+  "x": [
+   12.0,
+   16.0
+  ],
+  "y": [
+   -5.0,
+   5.0
+  ],
+  "note": "double height, stairs down to the ground-floor reception; stone spiral mobile hangs in it (IMG_5039)",
+  "conf": "low"
+ },
+ "curved_shelf_wall": {
+  "approx_centre": [
+   8.0,
+   -3.0
+  ],
+  "note": "IMG_4980-4982: curved backlit shelves over a curved white quartz counter on oak cabinets, 'next to the checkout' at the stair top",
+  "conf": "low (placement from Zen's description only)"
+ },
+ "heights": {
+  "soffit_band_z": 3.24,
+  "star_field_z": 3.45,
+  "lower_flat_ceiling_z": 3.0,
+  "coffer_beam_bottom_z": 2.9,
+  "coffer_lid_z": 3.2,
+  "neon_soffit_bottom_z": 2.6,
+  "window_head_z": 2.75,
+  "kitchen_door_top_z": 2.15,
+  "storefront_head_z": 2.95,
+  "bar_top_z": 1.07,
+  "buffet_counter_z": 0.9,
+  "table_z": 0.75,
+  "conf": "+-0.15 unless noted"
+ },
+ "cameras": {
+  "IMG_4975": {
+   "C": [
+    -0.7,
+    -3.02,
+    1.55
+   ],
+   "yaw_deg_cw_from_+y": 7.6,
+   "f_px": 1787,
+   "image_size": [
+    2576,
+    1932
+   ],
+   "R_file": "cams/IMG_4975_R.npy",
+   "position_conf": "high",
+   "rotation_conf": "high (+-0.5 deg)"
+  },
+  "IMG_4985": {
+   "C": [
+    -0.5,
+    1.34,
+    1.62
+   ],
+   "yaw_deg_cw_from_+y": -17.6,
+   "f_px": 1787,
+   "image_size": [
+    2576,
+    1932
+   ],
+   "R_file": "cams/IMG_4985_R.npy",
+   "position_conf": "medium",
+   "rotation_conf": "high (+-0.5 deg)"
+  },
+  "IMG_4986": {
+   "C": [
+    -0.14,
+    2.23,
+    1.61
+   ],
+   "yaw_deg_cw_from_+y": 4.7,
+   "f_px": 1787,
+   "image_size": [
+    2576,
+    1932
+   ],
+   "R_file": "cams/IMG_4986_R.npy",
+   "position_conf": "medium",
+   "rotation_conf": "high (+-0.5 deg)"
+  },
+  "IMG_4989": {
+   "C": [
+    -10.1,
+    12.6,
+    1.6
+   ],
+   "yaw_deg_cw_from_+y": -24.7,
+   "f_px": 1787,
+   "image_size": [
+    2576,
+    1932
+   ],
+   "R_file": "cams/IMG_4989_R.npy",
+   "position_conf": "low",
+   "rotation_conf": "high (+-0.5 deg)"
+  },
+  "IMG_4991": {
+   "C": [
+    -10.9,
+    16.2,
+    1.6
+   ],
+   "yaw_deg_cw_from_+y": 30.2,
+   "f_px": 1787,
+   "image_size": [
+    2576,
+    1932
+   ],
+   "R_file": "cams/IMG_4991_R.npy",
+   "position_conf": "low",
+   "rotation_conf": "high (+-0.5 deg)"
+  },
+  "IMG_4976": {
+   "C": [
+    0.5,
+    4.0,
+    1.6
+   ],
+   "yaw_deg_cw_from_+y": 102.1,
+   "f_px": 1787,
+   "image_size": [
+    2576,
+    1932
+   ],
+   "R_file": "cams/IMG_4976_R.npy",
+   "position_conf": "low (guess)",
+   "rotation_conf": "high (+-0.5 deg)"
+  },
+  "IMG_4978": {
+   "C": [
+    5.5,
+    3.0,
+    1.4
+   ],
+   "yaw_deg_cw_from_+y": 107.2,
+   "f_px": 1787,
+   "image_size": [
+    2576,
+    1932
+   ],
+   "R_file": "cams/IMG_4978_R.npy",
+   "position_conf": "low (guess)",
+   "rotation_conf": "high (+-0.5 deg)"
+  },
+  "IMG_4979": {
+   "C": [
+    1.0,
+    3.5,
+    1.6
+   ],
+   "yaw_deg_cw_from_+y": 50.9,
+   "f_px": 1787,
+   "image_size": [
+    1932,
+    2576
+   ],
+   "R_file": "cams/IMG_4979_R.npy",
+   "position_conf": "low (guess)",
+   "rotation_conf": "high (+-0.5 deg)"
+  },
+  "IMG_4983": {
+   "C": [
+    1.0,
+    4.0,
+    1.6
+   ],
+   "yaw_deg_cw_from_+y": 47.8,
+   "f_px": 1787,
+   "image_size": [
+    1932,
+    2576
+   ],
+   "R_file": "cams/IMG_4983_R.npy",
+   "position_conf": "low (guess)",
+   "rotation_conf": "high (+-0.5 deg)"
+  },
+  "IMG_4987": {
+   "C": [
+    -8.0,
+    9.0,
+    1.45
+   ],
+   "yaw_deg_cw_from_+y": -72.5,
+   "f_px": 1787,
+   "image_size": [
+    2576,
+    1932
+   ],
+   "R_file": "cams/IMG_4987_R.npy",
+   "position_conf": "low (guess)",
+   "rotation_conf": "high (+-0.5 deg)"
+  },
+  "IMG_4992": {
+   "C": [
+    -10.7,
+    19.8,
+    1.6
+   ],
+   "yaw_deg_cw_from_+y": -80.3,
+   "f_px": 1787,
+   "image_size": [
+    2576,
+    1932
+   ],
+   "R_file": "cams/IMG_4992_R.npy",
+   "position_conf": "low (guess)",
+   "rotation_conf": "high (+-0.5 deg)"
+  },
+  "IMG_4990": {
+   "C": [
+    -12.0,
+    12.5,
+    1.6
+   ],
+   "yaw_deg_cw_from_+y": 66.0,
+   "f_px": 1787,
+   "image_size": [
+    2576,
+    1932
+   ],
+   "R_file": "cams/IMG_4990_R.npy",
+   "position_conf": "low (guess)",
+   "rotation_conf": "high (+-0.5 deg)"
+  },
+  "IMG_4996": {
+   "C": [
+    -14.0,
+    9.5,
+    1.3
+   ],
+   "yaw_deg_cw_from_+y": 147.5,
+   "f_px": 1787,
+   "image_size": [
+    2576,
+    1932
+   ],
+   "R_file": "cams/IMG_4996_R.npy",
+   "position_conf": "low (guess)",
+   "rotation_conf": "high (+-0.5 deg)"
+  },
+  "IMG_4988": {
+   "C": [
+    -13.0,
+    15.0,
+    1.4
+   ],
+   "yaw_deg_cw_from_+y": -37.2,
+   "f_px": 1787,
+   "image_size": [
+    2576,
+    1932
+   ],
+   "R_file": "cams/IMG_4988_R.npy",
+   "position_conf": "low (guess)",
+   "rotation_conf": "high (+-0.5 deg)"
+  },
+  "IMG_4980": {
+   "C": [
+    8.0,
+    -1.5,
+    1.6
+   ],
+   "yaw_deg_cw_from_+y": 39.3,
+   "f_px": 1787,
+   "image_size": [
+    1932,
+    2576
+   ],
+   "R_file": "cams/IMG_4980_R.npy",
+   "position_conf": "unplaced",
+   "rotation_conf": "high (+-0.5 deg)"
+  }
+ }
+}

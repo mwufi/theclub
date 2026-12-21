@@ -10,12 +10,16 @@ import fnmatch, os, shutil, sys
 SRC = sys.argv[1] if len(sys.argv) > 1 else "/mnt/project-files"
 DST = sys.argv[2] if len(sys.argv) > 2 else os.path.dirname(os.path.abspath(__file__))
 
-KEEP_IN_DST = {".git", "README.md", ".gitignore", "sync.py", ".gitattributes"}  # repo-only files at top level
-EXCLUDE_DIRS = {"uploads", "ref", "node_modules", "__pycache__", "oidn", ".git"}  # anywhere in the tree
+KEEP_IN_DST = {".git", ".github", "README.md", ".gitignore", "sync.py", ".gitattributes",
+               "CONTRIBUTING.md", "UPTAKE.md"}  # repo-only files/dirs at top level
+EXCLUDE_DIRS = {"uploads", "ref", "node_modules", "__pycache__", "oidn", ".git"}  # anywhere; ref/ + uploads/ = private photos
 EXCLUDE_FILES = ["*.pyc", "*.blend1", ".DS_Store", "sfo_club_blender.zip"]
 EXCLUDE_DIR_GLOBS = ["*venv*"]
 
-def skip_dir(name):
+def skip_dir(name, parent=""):
+    # photos downloaded from the web (third-party copyright) stay out too
+    if name == "photos" and os.path.basename(parent).startswith("ref"):
+        return True
     return name in EXCLUDE_DIRS or any(fnmatch.fnmatch(name, g) for g in EXCLUDE_DIR_GLOBS)
 
 def skip_file(name):
@@ -24,7 +28,7 @@ def skip_file(name):
 wanted = set()
 copied = 0
 for root, dirs, files in os.walk(SRC):
-    dirs[:] = sorted(d for d in dirs if not skip_dir(d))
+    dirs[:] = sorted(d for d in dirs if not skip_dir(d, root))
     rel = os.path.relpath(root, SRC)
     for f in files:
         if skip_file(f):
@@ -50,7 +54,7 @@ removed = 0
 for root, dirs, files in os.walk(DST):
     rel = os.path.relpath(root, DST)
     if rel == ".":
-        dirs[:] = [x for x in dirs if x != ".git"]
+        dirs[:] = [x for x in dirs if x not in KEEP_IN_DST]
     for f in files:
         r = os.path.normpath(os.path.join(rel, f))
         if rel == "." and f in KEEP_IN_DST:

@@ -1,0 +1,8 @@
+Cycles CPU, 4 cores, light tree + path guiding, OIDN denoise, AgX.
+view           res    spp  detail  build   total
+ledge_context  1400   96   1       12 s    244 s   (6.8 m trough)
+crown_context  1100   96   1        8 s    250 s   (4.16 m crown)
+box_context    1100   96   2        5 s    140 s
+buffet         1200   128  2        1 s    165 s
+ledge_hero     1300   128  2        8 s    311 s   (3 m trough)
+macro          1100   160  2        -      ~8 min  (3 m trough, 45 mm lens)
