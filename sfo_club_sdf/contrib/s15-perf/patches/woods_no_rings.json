@@ -1,0 +1,6 @@
+[
+ [
+  "  float rr = r*w.rings;\n  rr += 2.2*fbm(vec3(rr*0.12, seed*3.1, 1.0), 2);   // ring widths vary from ring to ring\n  float f = fract(rr); float ringId = floor(rr);\n  // earlywood -> latewood gradually, abrupt return at the ring boundary; each ring its own strength/width\n  float rh = hash11(ringId*0.618 + seed);\n  float lw0 = 0.35 + 0.35*rh;\n  float lw = smoothstep(lw0, 0.93, f) * (1.0 - smoothstep(0.96, 1.0, f)) * (0.45 + 0.75*hash11(ringId*1.37 + seed*0.5));\n  // LOD: rings on the face are spaced ~ 1/(rings * |dr/dy|); fade once they reach ~2 px\n  // (on a flat-sawn face the arches are wide where the face is tangent to the rings)\n  float ringPix = (1.0/(w.rings*max(drdy, 0.05))) / max(fp, 1e-5);\n  float ringFade = smoothstep(0.6, 1.8, ringPix);   // the tracer jitters + accumulates: ~1 px is safe\n  float v = mix(0.32, lw, ringFade) * w.contrast;",
+  "  float lw=0.5, ringFade=0.0; float v=0.32*w.contrast + r;  // S15 experiment: ring block stubbed"
+ ]
+]

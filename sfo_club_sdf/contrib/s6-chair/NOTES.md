@@ -71,3 +71,9 @@ and were checked against IMG_4964/4965: (0.55, 0.14), (1.32, 0.22), **(2.25, 0.8
 - No recline parameter (the back only tilts with the whole upper part).
 - The stitches are material only (sub-millimetre). The welts are geometry.
 - Leather creases are in roughness and albedo only, with no geometric wrinkles at the crease.
+
+## Changed by S18 (library, 2026-12-20 22:40, with the integrator's go-ahead)
+- map_chair starts with `#ifdef SDF_NO_ROOM return; #endif` (scenes that only want the functions).
+- New `bool chair_shadeLocal(int id, vec3 pWorld, vec3 qUpper, inout Mat m)`: the old mat_chair body, with the stitch frame passed in instead of looked up from the six room chairs. mat_chair() now calls it with chair_upperLocal(p): same result in the room.
+- New `vec3 chair_upperFrame(vec3 qLocal, float swivel, float tiltRad)`: qUpper for a chair posed anywhere with chair_sdf_pose.
+Room check: scenes/room.json previews at IMG_4964 and IMG_4973 before/after differ by at most 1/255 in a few pixels (contrib/s18-library/room_check/).

@@ -18,7 +18,7 @@
 //   STONE_FACE_Y               if S3 defines it (a macro), wall devices sit on that plane, else y = 6.64.
 //   ARCH_CEILING_CUT_FIXTURES  if S2 cuts fixtures_ceiling_cut(p) out of the ceiling tiles, the devices
 //                              are built recessed (downlight reflectors, diffuser throat, grille plenum).
-//   FIX_GLAZING                adds glass in the frames (off: shadow rays treat glass as opaque today).
+//   FIX_NO_GLAZING             removes the 2 mm picture glass (core M_GLASS, which shadow rays pass).
 // ============================================================================
 // @replaces RB_NO_PRINTS
 
@@ -51,15 +51,17 @@
 #endif
 const float FX_CEIL_Z = 3.12;
 const float FX_PRINT_Z = 1.59;
-const vec3  FX_PRINT_X = vec3(0.89, 2.49, 4.02);
+const vec3  FX_PRINT_X = vec3(0.715, 2.296, 3.852);   // S13 plan_v2 refit (P7 had 0.89 / 2.49 / 4.02)
+const vec3  FX_PRINT_ZS = vec3(1.592, 1.605, 1.611);
 const float FX_PLATE_Z = 0.96;
-const vec2  FX_SIGN_XY = vec2(3.90, 6.585);
+const float FX_THERMO_X = 0.09;   // just right of the lattice edge (4965); was 0.24 with P7's print 1 at 0.89
+const vec2  FX_SIGN_XY = vec2(3.732, 6.585);           // print 3 centre - 0.12
 const float FX_DESK_TOP = 0.74;
 
 // ---------------------------------------------------------------- framed print
 // q: x right, y up (wall vertical), z out of the wall toward the viewer; back of the frame at z = 0,
 // centre of the art at q.xy = 0.  Outer 0.77 x 0.77, 22 mm members, 32 mm deep, 8-ply mat, bevel cut window.
-const float FXP_H = 0.385, FXP_M = 0.022, FXP_D = 0.032, FXP_W = 0.300, FXP_T = 0.0035;
+const float FXP_H = 0.3925, FXP_M = 0.022, FXP_D = 0.032, FXP_W = 0.300, FXP_T = 0.0035;
 const float FXP_ZF = FXP_D - 0.006;           // mat front
 const float FXP_ZB = FXP_ZF - FXP_T;          // mat back = paper front
 float fixtures_print(vec3 q, out float id){
@@ -79,9 +81,9 @@ float fixtures_print(vec3 q, out float id){
   // art paper behind the mat (backing board folded into the same box)
   float pp = sdBox(q - vec3(0, 0, (FXP_ZB + 0.003)*0.5), vec3(FXP_H - FXP_M + 0.002, FXP_H - FXP_M + 0.002, (FXP_ZB - 0.003)*0.5));
   if(pp < d){ d = pp; id = float(FX_PRINT); }
-#ifdef FIX_GLAZING
+#ifndef FIX_NO_GLAZING
   float gl = sdBox(q - vec3(0, 0, FXP_D - 0.004), vec3(FXP_H - FXP_M + 0.003, FXP_H - FXP_M + 0.003, 0.001));
-  if(gl < d){ d = gl; id = float(FX_GLAZE); }
+  if(gl < d){ d = gl; id = float(M_GLASS); }   // core glass: shadow rays pass it (core v1)
 #endif
   return d;
 }
@@ -100,11 +102,11 @@ vec2 fixtures_ring_ink(vec2 uv, int style, float fw){
   float barkA = 0.0, barkW = -1.0, barkT = 0.10, barkKeys = 0.0;    // bark band: centre angle, half width, thickness
   float chunkA = 0.0, chunkW = -1.0;                                // missing chunk at the rim
   float crackN = 0.0, crackW = 0.03, rot = 0.0;
-  if(style == 0){ c = vec2(-0.005, 0.0); R0 = 0.200; lobe = 0.22; N = 34.0; dens = 0.40; wash = 0.18; drag = 0.35;
+  if(style == 0){ c = vec2(-0.005, 0.0); R0 = 0.245; lobe = 0.20; N = 50.0; dens = 0.40; wash = 0.18; drag = 0.35;
                   crackN = 4.0; crackW = 0.045; rot = 1.2; }
-  else if(style == 1){ c = vec2(0.005, 0.005); R0 = 0.185; lobe = 0.08; N = 40.0; dens = 0.25; wash = 0.10; drag = 0.40;
+  else if(style == 1){ c = vec2(0.005, 0.005); R0 = 0.235; lobe = 0.08; N = 56.0; dens = 0.25; wash = 0.10; drag = 0.40;
                   barkA = 1.75; barkW = 1.9; barkT = 0.16; barkKeys = 1.0; crackN = 1.0; crackW = 0.05; rot = 3.0; }
-  else if(style == 2){ c = vec2(0.0, 0.005); R0 = 0.185; lobe = 0.09; N = 32.0; dens = 0.75; wash = 0.25; drag = 0.75;
+  else if(style == 2){ c = vec2(0.0, 0.005); R0 = 0.235; lobe = 0.09; N = 46.0; dens = 0.75; wash = 0.25; drag = 0.75;
                   barkA = 4.05; barkW = 0.8; barkT = 0.08; chunkA = -0.6; chunkW = 0.5; crackN = 2.0; crackW = 0.03; rot = 4.4; }
   else { R0 = 0.17 + 0.04*hash11(seed); lobe = 0.05 + 0.12*hash11(seed + 1.0); dens = hash11(seed + 2.0);
          crackN = floor(4.0*hash11(seed + 3.0)); rot = TAU*hash11(seed + 4.0); }
@@ -122,13 +124,13 @@ vec2 fixtures_ring_ink(vec2 uv, int style, float fw){
   float s = r / R;
   if(s > 1.15) return vec2(0.0);
   // ---- ring coordinate: eccentric growth, strong wobble (rings follow the lobes), denser toward the bark
-  float sw = s * (1.0 + 0.10*(vnoise2(dir*1.7 + seed*3.0) - 0.5)) + 0.05*(fbm2(q*12.0 + seed, 3) - 0.5)
+  float sw = s * (1.0 + 0.05*sin(2.0*th + seed) + 0.04*sin(3.0*th + 2.0*seed) + 0.03*(vnoise2(dir*3.1 + seed*3.0) - 0.5)) + 0.05*(fbm2(q*12.0 + seed, 3) - 0.5)
            + 0.012*(vnoise(vec3(q*70.0, seed)) - 0.5);
-  float x = N * (0.55*sw + 0.45*sw*sw);
+  float x = N * (0.55*sw + 0.45*sw*sw) + 0.45*(vnoise(vec3(q*55.0, seed + 9.0)) - 0.5) + 0.25*(vnoise(vec3(q*140.0, seed + 4.0)) - 0.5);
   float fr = fw / R * N * (0.55 + 0.9*sw);               // filter width in ring periods
   float ri = floor(x), f = fract(x);
   float hr = ihash2(ivec2(int(ri), style*977 + 13));
-  float gapw = mix(0.03, 0.45, hr*hr*hr) * smoothstep(0.25, 0.65, vnoise(vec3(dir*3.0, ri*1.37 + seed))) * 1.4;                  // paper gap share of this ring period
+  float gapw = mix(0.02, 0.32, hr*hr*hr) * smoothstep(0.25, 0.65, vnoise(vec3(dir*3.0, ri*1.37 + seed))) * 1.4;                  // paper gap share of this ring period
   float band = smoothstep(gapw - 0.06 - fr, gapw + 0.06 + fr, abs(f - 0.5)*2.0);
   band = mix(band, 1.0 - gapw, smoothstep(0.3, 0.9, fr));
   // ---- dry brush: per-stroke ink load along the ring, bristle lines parallel to it, paper tooth skips
@@ -150,12 +152,12 @@ vec2 fixtures_ring_ink(vec2 uv, int style, float fw){
   float cov = band * dry;
   // dry blotches spanning several rings (the stamp didn't take ink there)
   float blot = 0.6*vnoise(vec3(dir*3.5, sw*9.0 + seed)) + 0.4*vnoise(vec3(dir*10.0, sw*26.0 + seed*1.7)) + 0.2*(zone - 0.5);
-  cov *= mix(1.0, smoothstep(0.28, 0.42, blot), 0.5 - 0.35*dens);
+  cov *= mix(1.0, smoothstep(0.28, 0.42, blot), 0.4 - 0.3*dens);
   cov = mix(cov, 1.0, dens * smoothstep(0.45, 0.68, zone) * 0.85);
   cov *= streak;
   cov = max(cov, wash * (0.4 + 0.6*zone));
   float tone = ihash2(ivec2(int(ri), style*131 + 7));
-  float dark = clamp(0.68 + 0.35*dens + 0.45*(tone - 0.5) + 0.6*(zone - 0.5) + 0.5*(fbm2(q*18.0 + seed, 2) - 0.5) + 0.15*(load - 0.5) - 0.25*(1.0 - smoothstep(0.1, 0.5, s))*(1.0 - dens), 0.0, 1.0);
+  float dark = clamp(0.9 + 0.25*dens + 0.45*(tone - 0.5) + 0.6*(zone - 0.5) + 0.5*(fbm2(q*18.0 + seed, 2) - 0.5) + 0.15*(load - 0.5) - 0.25*(1.0 - smoothstep(0.1, 0.5, s))*(1.0 - dens), 0.0, 1.0);
   // pith: a small pale knot near the centre
   cov *= mix(0.35, 1.0, smoothstep(0.012, 0.03, length(q - 0.01*vec2(cos(rot), sin(rot)))));
   // ---- bark band (style 1: broken "piano keys"; style 2: a heavy crescent)
@@ -286,8 +288,8 @@ float fx_card_ink(vec2 uv, float fw){
   const float em = 0.0105;
   float d1 = fx_text((uv - vec2(0.0, 0.094)) / em, 0) * em;
   float d2 = fx_text((uv - vec2(0.0, 0.078)) / em, 1) * em;
-  float sw = 0.00042 + 0.5*fw;                                   // stroke half-width, widened (and faded) when sub-pixel
-  float ink = (1.0 - smoothstep(sw - 0.5*fw - 1e-5, sw + 0.5*fw, min(d1, d2))) * min(1.0, 0.00085 / (2.0*sw));
+  float sw = 0.00062 + 0.5*fw;                                   // stroke half-width, widened (and faded) when sub-pixel
+  float ink = (1.0 - smoothstep(sw - 0.5*fw - 1e-5, sw + 0.5*fw, min(d1, d2))) * min(1.0, 0.00124 / (2.0*sw));
   // the small Wi-Fi lines: 2 mm high words, drawn as word blobs with letter gaps
   for(int i = 0; i < 4; i++){
     float vy = 0.052 - float(i)*0.0085 + (i > 1 ? -0.002 : 0.0);
@@ -314,9 +316,11 @@ float fixtures_sign(vec3 q, out float id){
 // ---------------------------------------------------------------- ceiling devices
 // c: device-local, origin at the device centre on the ceiling plane, x,y along the room axes,
 // c.z = height ABOVE the ceiling plane (negative = hanging below it).
+// thin flanges seen edge-on: past ~3 mm/pixel let them sink flush (preview AO specks); the ring stays in the shading
+float fx_drop(float h){ return mix(h, 0.0002, smoothstep(0.002, 0.004, gFoot)); }
 float fixtures_smoke(vec3 c, out float id){                       // round detector, ~136 mm
   id = float(FX_DEV_WHITE);
-  float d = sdRoundCylZ(c - vec3(0, 0, -0.005), 0.068, 0.005, 0.002);
+  float hb = fx_drop(0.005); float d = sdRoundCylZ(c - vec3(0, 0, -hb), 0.068, hb, min(0.002, hb*0.9));
   d = min(d, sdRoundCylZ(c - vec3(0, 0, -0.022), 0.056, 0.014, 0.008));
   d = smin(d, sdRoundCylZ(c - vec3(0, 0, -0.038), 0.030, 0.004, 0.003), 0.006);
   // vent ring: shallow radial grooves in the skirt
@@ -344,7 +348,7 @@ float fixtures_strobe(vec3 c, out float id){                      // ceiling hor
 float fixtures_speaker(vec3 c, out float id){                     // flush round speaker, 210 mm trim
   id = float(FX_DEV_WHITE);
   float rr = length(c.xy);
-  float trim = opExtrude(abs(rr - 0.096) - 0.009, c.z + 0.0025, 0.0025) - 0.0008;
+  float ht = fx_drop(0.0025); float trim = opExtrude(abs(rr - 0.096) - 0.009, c.z + ht, ht) - min(0.0008, ht*0.3);
   float d = trim;
   float gr = opExtrude(rr - 0.088, c.z + 0.0012, 0.0012);
   if(gr < d){ d = gr; id = float(FX_SPK_GRILLE); }
@@ -353,7 +357,7 @@ float fixtures_speaker(vec3 c, out float id){                     // flush round
 float fixtures_downlight(vec3 c, out float id){                   // 4" downlight: trim ring + reflector + lens
   id = float(FX_METAL_W);
   float rr = length(c.xy);
-  float d = opExtrude(abs(rr - 0.064) - 0.011, c.z + 0.002, 0.002) - 0.0006;     // trim flange
+  float hf = fx_drop(0.002); float d = opExtrude(abs(rr - 0.064) - 0.011, c.z + hf, hf) - min(0.0006, hf*0.3);     // trim flange
 #ifdef ARCH_CEILING_CUT_FIXTURES
   // semi-specular cone reflector from r 53 mm at the ceiling up to r 36 mm, lens 70 mm up
   float cone = abs(sdCappedConeZ(c - vec3(0, 0, 0.035), 0.035, 0.054, 0.038)) - 0.0008;
@@ -369,7 +373,7 @@ float fixtures_downlight(vec3 c, out float id){                   // 4" downligh
 float fixtures_diffuser(vec3 c, out float id){                    // 2x2 ft square plaque supply diffuser
   id = float(FX_METAL_W);
   vec2 a = abs(c.xy); float cheb = max(a.x, a.y);
-  float flange = opExtrude(abs(cheb - 0.283) - 0.019, c.z + 0.0025, 0.0025) - 0.0005;
+  float hf = fx_drop(0.0025); float flange = opExtrude(abs(cheb - 0.283) - 0.019, c.z + hf, hf) - min(0.0005, hf*0.2);
   float d = flange;
 #ifdef ARCH_CEILING_CUT_FIXTURES
   // stepped throat: a 45 deg sloped skirt from the flange up into the neck, round duct above
@@ -394,7 +398,7 @@ float fixtures_grille(vec3 c, vec2 hs, out float id){
   id = float(FX_METAL_W);
   float outer = sdBox2(c.xy, hs + 0.022);
   float inner = sdBox2(c.xy, hs);
-  float d = opExtrude(max(outer, -inner), c.z + 0.003, 0.003) - 0.0005;
+  float hf = fx_drop(0.003); float d = opExtrude(max(outer, -inner), c.z + hf, hf) - min(0.0005, hf*0.2);
   // egg-crate: 13 mm square cells, 0.8 mm walls, 12 mm deep
   vec2 cell = c.xy - 0.013*round(c.xy/0.013);
   float web = min(abs(cell.x), abs(cell.y)) - 0.0004;
@@ -415,8 +419,8 @@ float fixtures_grille(vec3 c, vec2 hs, out float id){
 
 // Volume to cut out of the ceiling tiles for the recessed devices (S2 uses it when it defines
 // ARCH_CEILING_CUT_FIXTURES via "// @replaces ARCH_CEILING_CUT_FIXTURES" and does d = max(d, -fixtures_ceiling_cut(p))).
-const vec2 FX_DL_A = vec2(3.65, 5.36), FX_DL_B = vec2(5.67, 5.36);
-const vec2 FX_DIFF = vec2(2.19, 5.895);
+const vec2 FX_DL_A = vec2(3.65, 5.36), FX_DL_B = vec2(5.582, 5.371);   // b from S13 plan_v2
+const vec2 FX_DIFF = vec2(2.178, 5.983);
 const vec2 FX_GRILLE_C = vec2(1.335, 4.73), FX_GRILLE_H = vec2(0.225, 0.28);
 float fixtures_ceiling_cut(vec3 p){
   float zc = p.z - FX_CEIL_Z;
@@ -428,62 +432,102 @@ float fixtures_ceiling_cut(vec3 p){
 }
 
 // ---------------------------------------------------------------- room placement
+#ifdef ARCH_CEILING_CUT_FIXTURES
+const float FX_CEIL_TOP = 0.32;     // recessed build reaches up into the plenum
+#else
+const float FX_CEIL_TOP = 0.004;
+#endif
 void map_fixtures(vec3 p, inout vec2 res){
-  // ---- desk wall: prints, plates, thermostat (one cheap box around all of it)
-  if(sdBox(p - vec3(2.4, FX_WALL_Y - 0.04, 1.3), vec3(2.1, 0.05, 0.75)) < res.x){
-    // prints: pick the nearest one (they are 1.5 m apart)
-    float k = p.x < 1.69 ? 0.0 : (p.x < 3.255 ? 1.0 : 2.0);
+#ifdef SDF_NO_ROOM
+  return;
+#endif
+  // ---- desk wall: one thin slab bound, then rows (prints / plates / thermostat)
+  float dw = FX_WALL_Y - p.y;
+  if(dw < 0.04 + res.x && dw > -0.01 - res.x){
+    float k = p.x < 1.505 ? 0.0 : (p.x < 3.074 ? 1.0 : 2.0);
     float cx = k < 0.5 ? FX_PRINT_X.x : (k < 1.5 ? FX_PRINT_X.y : FX_PRINT_X.z);
-    vec3 q = vec3(p.x - cx, p.z - FX_PRINT_Z, FX_WALL_Y - p.y);
-    if(sdBox(q - vec3(0, 0, 0.016), vec3(0.39, 0.39, 0.018)) < res.x){
+    float cz = k < 0.5 ? FX_PRINT_ZS.x : (k < 1.5 ? FX_PRINT_ZS.y : FX_PRINT_ZS.z);
+    vec3 q = vec3(p.x - cx, p.z - cz, dw);
+    if(sdBox(q - vec3(0, 0, 0.016), vec3(0.394, 0.394, 0.017)) < res.x){
       float id; float d = fixtures_print(q, id); addObj(res, d, id);
     }
-    // plates: data plate + duplex under each print
-    if(abs(p.z - FX_PLATE_Z) < 0.07 + res.x){
-      float dx = k < 0.5 ? -0.115 : -0.035;
-      vec3 qa = vec3(p.x - (cx + dx), p.z - FX_PLATE_Z, FX_WALL_Y - p.y);
-      vec3 qb = vec3(p.x - (cx + dx + 0.155), p.z - FX_PLATE_Z, FX_WALL_Y - p.y);
+    // data plate + duplex under each print
+    float dx = k < 0.5 ? -0.115 : -0.035;
+    vec3 qa = vec3(p.x - (cx + dx + 0.0775), p.z - FX_PLATE_Z, dw);
+    if(sdBox(qa - vec3(0, 0, 0.006), vec3(0.115, 0.058, 0.007)) < res.x){
       float id; float d;
-      if(sdBox(qa - vec3(0, 0, 0.006), vec3(0.037, 0.06, 0.007)) < res.x){ d = fixtures_dataplate(qa, id); addObj(res, d, id); }
-      if(sdBox(qb - vec3(0, 0, 0.006), vec3(0.037, 0.06, 0.007)) < res.x){ d = fixtures_duplex(qb, id); addObj(res, d, id); }
+      qa.x += 0.0775; d = fixtures_dataplate(qa, id); addObj(res, d, id);
+      qa.x -= 0.155;  d = fixtures_duplex(qa, id); addObj(res, d, id);
     }
     // thermostat left of the first print
-    vec3 qt = vec3(p.x - 0.24, p.z - 1.245, FX_WALL_Y - p.y);
-    if(sdBox(qt - vec3(0, 0, 0.012), vec3(0.04, 0.061, 0.014)) < res.x){ float id; float d = fixtures_thermostat(qt, id); addObj(res, d, id); }
+    vec3 qt = vec3(p.x - FX_THERMO_X, p.z - 1.245, dw);
+    if(sdBox(qt - vec3(0, 0, 0.012), vec3(0.039, 0.06, 0.013)) < res.x){ float id; float d = fixtures_thermostat(qt, id); addObj(res, d, id); }
   }
   // ---- table sign on the third desk
   {
     vec3 q = vec3(p.x - FX_SIGN_XY.x, p.y - FX_SIGN_XY.y, p.z - FX_DESK_TOP);
-    if(sdBox(q - vec3(0, 0, 0.068), vec3(0.06, 0.02, 0.07)) < res.x){ float id; float d = fixtures_sign(q, id); addObj(res, d, id); }
+    if(sdBox(q - vec3(0, 0, 0.068), vec3(0.056, 0.018, 0.068)) < res.x){ float id; float d = fixtures_sign(q, id); addObj(res, d, id); }
   }
-  // ---- ceiling devices (plan.json ceiling.fixtures_xy)
-  if(p.z > FX_CEIL_Z - 0.08 - res.x && p.z < FX_CEIL_Z + 0.32 && sdBox2(p.xy - vec2(3.4, 5.0), vec2(2.4, 1.25)) < res.x){
+  // ---- ceiling devices (plan.json ceiling.fixtures_xy), in two clusters.  (A table-driven loop with one call
+  // site per device type was tried: dynamic array indexing made it 30% slower on SwiftShader.)
+  float hz = p.z - FX_CEIL_Z;
+  if(hz > -0.07 - res.x && hz < FX_CEIL_TOP + res.x){
     vec3 c; float id; float d;
-    c = vec3(p.xy - FX_DIFF, p.z - FX_CEIL_Z);
-    if(sdBox(c - vec3(0, 0, 0.1), vec3(0.31, 0.31, 0.22)) < res.x){ d = fixtures_diffuser(c, id); addObj(res, d, id); }
-    c = vec3(p.xy - FX_GRILLE_C, p.z - FX_CEIL_Z);
-    if(sdBox(c - vec3(0, 0, 0.02), vec3(FX_GRILLE_H + 0.025, 0.04)) < res.x){ d = fixtures_grille(c, FX_GRILLE_H, id); addObj(res, d, id); }
-    c = vec3(p.xy - FX_DL_A, p.z - FX_CEIL_Z);
-    if(sdBox(c - vec3(0, 0, 0.03), vec3(0.08, 0.08, 0.045)) < res.x){ d = fixtures_downlight(c, id); addObj(res, d, id); }
-    c = vec3(p.xy - FX_DL_B, p.z - FX_CEIL_Z);
-    if(sdBox(c - vec3(0, 0, 0.03), vec3(0.08, 0.08, 0.045)) < res.x){ d = fixtures_downlight(c, id); addObj(res, d, id); }
-    c = vec3(p.xy - vec2(2.02, 5.39), p.z - FX_CEIL_Z);
-    if(sdBox(c - vec3(0, 0, -0.022), vec3(0.07, 0.07, 0.025)) < res.x){ d = fixtures_smoke(c, id); addObj(res, d, id); }
-    c = vec3(p.xy - vec2(5.22, 5.39), p.z - FX_CEIL_Z);
-    if(sdBox(c - vec3(0, 0, -0.022), vec3(0.07, 0.07, 0.025)) < res.x){ d = fixtures_smoke(c, id); addObj(res, d, id); }
-    c = vec3(p.xy - vec2(2.84, 5.39), p.z - FX_CEIL_Z);
-    if(sdBox(c - vec3(0, 0, -0.012), vec3(0.034, 0.034, 0.014)) < res.x){ d = fixtures_sensor(c, id); addObj(res, d, id); }
-    c = vec3(p.xy - vec2(4.76, 6.00), p.z - FX_CEIL_Z);
-    if(sdBox(c - vec3(0, 0, -0.003), vec3(0.107, 0.107, 0.005)) < res.x){ d = fixtures_speaker(c, id); addObj(res, d, id); }
-    c = vec3(p.xy - vec2(1.78, 4.71), p.z - FX_CEIL_Z);
-    if(sdBox(c - vec3(0, 0, -0.003), vec3(0.107, 0.107, 0.005)) < res.x){ d = fixtures_speaker(c, id); addObj(res, d, id); }
-    c = vec3(p.xy - vec2(1.59, 4.02), p.z - FX_CEIL_Z);
-    if(sdBox(c - vec3(0, 0, -0.032), vec3(0.088, 0.088, 0.034)) < res.x){ d = fixtures_strobe(c, id); addObj(res, d, id); }
+    // cluster A: grille, strobe, speaker b, smoke a, diffuser  (x 1.08..2.5, y 3.93..6.2)
+    if(sdBox(vec3(p.xy, hz) - vec3(1.79, 5.065, FX_CEIL_TOP*0.5 - 0.035), vec3(0.71, 1.135, FX_CEIL_TOP*0.5 + 0.035)) < res.x){
+      c = vec3(p.xy - FX_DIFF, hz);
+      if(sdBox(c - vec3(0, 0, FX_CEIL_TOP*0.5 - 0.008), vec3(0.303, 0.303, FX_CEIL_TOP*0.5 + 0.008)) < res.x){ d = fixtures_diffuser(c, id); addObj(res, d, id); }
+      c = vec3(p.xy - FX_GRILLE_C, hz);
+      if(sdBox(c - vec3(0, 0, FX_CEIL_TOP*0.5 - 0.007), vec3(FX_GRILLE_H + 0.023, FX_CEIL_TOP*0.5 + 0.007)) < res.x){ d = fixtures_grille(c, FX_GRILLE_H, id); addObj(res, d, id); }
+      c = vec3(p.xy - vec2(2.153, 5.431), hz);
+      if(sdBox(c - vec3(0, 0, -0.021), vec3(0.069, 0.069, 0.021)) < res.x){ d = fixtures_smoke(c, id); addObj(res, d, id); }
+      c = vec3(p.xy - vec2(1.78, 4.71), hz);
+      if(sdBox(c - vec3(0, 0, -0.003), vec3(0.106, 0.106, 0.0035)) < res.x){ d = fixtures_speaker(c, id); addObj(res, d, id); }
+      c = vec3(p.xy - vec2(1.59, 4.02), hz);
+      if(sdBox(c - vec3(0, 0, -0.032), vec3(0.087, 0.087, 0.033)) < res.x){ d = fixtures_strobe(c, id); addObj(res, d, id); }
+    }
+    // cluster B: sensor, downlights, speaker a, smoke b  (x 2.8..5.75, y 5.28..6.11)
+    if(sdBox(vec3(p.xy, hz) - vec3(4.27, 5.69, FX_CEIL_TOP*0.5 - 0.025), vec3(1.48, 0.42, FX_CEIL_TOP*0.5 + 0.025)) < res.x){
+      // the two downlights share one call site (the nearer one), as do the speaker/smoke pairs across clusters
+      vec2 dl = p.x < 4.616 ? FX_DL_A : FX_DL_B;
+      c = vec3(p.xy - dl, hz);
+      if(sdBox(c - vec3(0, 0, FX_CEIL_TOP*0.5 - 0.002), vec3(0.076, 0.076, FX_CEIL_TOP*0.5 + 0.002)) < res.x){ d = fixtures_downlight(c, id); addObj(res, d, id); }
+      c = vec3(p.xy - vec2(5.099, 5.382), hz);
+      if(sdBox(c - vec3(0, 0, -0.021), vec3(0.069, 0.069, 0.021)) < res.x){ d = fixtures_smoke(c, id); addObj(res, d, id); }
+      c = vec3(p.xy - vec2(2.84, 5.39), hz);
+      if(sdBox(c - vec3(0, 0, -0.011), vec3(0.033, 0.033, 0.012)) < res.x){ d = fixtures_sensor(c, id); addObj(res, d, id); }
+      c = vec3(p.xy - vec2(4.701, 5.965), hz);
+      if(sdBox(c - vec3(0, 0, -0.003), vec3(0.106, 0.106, 0.0035)) < res.x){ d = fixtures_speaker(c, id); addObj(res, d, id); }
+    }
   }
 }
 
 // ---------------------------------------------------------------- materials
 vec3 fx_paper(vec3 p){ return srgb(vec3(0.935, 0.93, 0.915)) * (0.985 + 0.03*vnoise(p*900.0)); }
+// Local-frame shading, reusable outside the room (mat_fixtures calls these with the room placement).
+// uv: metres from the art centre (x right, y up) in fixtures_print's frame; style as fixtures_ring_ink.
+void fixtures_printShade(vec2 uv, int style, inout Mat m){
+  vec3 pp = vec3(uv, 0.0);
+  vec2 ink = fixtures_ring_ink(uv, style, gFoot);
+  vec3 inkCol = mix(srgb(vec3(0.30, 0.31, 0.45)), srgb(vec3(0.04, 0.045, 0.11)), ink.y);
+  m.albedo = mix(fx_paper(pp), inkCol, ink.x);
+  m.rough = mix(0.9, 0.62, ink.x*ink.y); m.spec = mix(0.03, 0.045, ink.x);
+  // cotton paper tooth (bump in the print plane, applied along the shading normal), faded with distance
+  float bk = 1.0 - smoothstep(0.0004, 0.002, gFoot);
+  if(bk > 0.0){ float e = 0.0004; float h0 = vnoise(pp*1800.0);
+    vec2 g2 = vec2(vnoise((pp + vec3(e, 0, 0))*1800.0) - h0, vnoise((pp + vec3(0, e, 0))*1800.0) - h0) / e * 0.00012 * bk;
+    vec3 t, b; t = normalize(abs(m.n.z) < 0.9 ? cross(m.n, vec3(0,0,1)) : cross(m.n, vec3(1,0,0))); b = cross(m.n, t); m.n = perturbN(m.n, t*g2.x + b*g2.y); }
+}
+// q: fixtures_sign's frame (origin at the base footprint centre on the desk, x right, y toward the wall, z up).
+// Text is on the -y face of the card.
+void fixtures_signShade(vec3 q, inout Mat m){
+  vec3 base = srgbHex(0xd7a46c) * (0.97 + 0.06*vnoise(q*700.0));
+  m.albedo = base; m.rough = 0.55; m.spec = 0.04;
+  if(q.y < -0.0005){
+    float ink = fx_card_ink(vec2(q.x, q.z - 0.0045), gFoot);
+    m.albedo = mix(base, srgbHex(0x2e2620), ink*0.95);
+  }
+}
 bool mat_fixtures(int id, vec3 p, inout Mat m){
   if(id < 650 || id > 699) return false;
   if(id == FX_FRAME){                     // black satin painted wood, faint brush texture along the members
@@ -492,18 +536,10 @@ bool mat_fixtures(int id, vec3 p, inout Mat m){
   else if(id == FX_MAT){                  // white 8-ply museum board; the bevel core is the same white
     m.albedo = srgb(vec3(0.95, 0.945, 0.93)) * (0.99 + 0.02*vnoise(p*1500.0)); m.rough = 0.92; m.spec = 0.03; }
   else if(id == FX_PRINT){
-    float k = p.x < 1.69 ? 0.0 : (p.x < 3.255 ? 1.0 : 2.0);
+    float k = p.x < 1.505 ? 0.0 : (p.x < 3.074 ? 1.0 : 2.0);
     float cx = k < 0.5 ? FX_PRINT_X.x : (k < 1.5 ? FX_PRINT_X.y : FX_PRINT_X.z);
-    vec2 uv = vec2(p.x - cx, p.z - FX_PRINT_Z);
-    vec2 ink = fixtures_ring_ink(uv, int(k + 0.5), gFoot);
-    vec3 inkCol = mix(srgb(vec3(0.46, 0.48, 0.62)), srgb(vec3(0.055, 0.06, 0.13)), ink.y);
-    m.albedo = mix(fx_paper(p), inkCol, ink.x);
-    m.rough = mix(0.9, 0.62, ink.x*ink.y); m.spec = mix(0.03, 0.045, ink.x);
-    // cotton paper tooth (bump), faded with distance
-    float bk = 1.0 - smoothstep(0.0004, 0.002, gFoot);
-    if(bk > 0.0){ vec3 e = vec3(0.0004, 0, 0); float h0 = vnoise(p*1800.0);
-      vec3 g = vec3(vnoise((p + e.xyy)*1800.0) - h0, 0.0, vnoise((p + e.yyx)*1800.0) - h0) / e.x * 0.00012 * bk;
-      m.n = perturbN(m.n, g); }
+    float cz = k < 0.5 ? FX_PRINT_ZS.x : (k < 1.5 ? FX_PRINT_ZS.y : FX_PRINT_ZS.z);
+    fixtures_printShade(vec2(p.x - cx, p.z - cz), int(k + 0.5), m);
   }
   else if(id == FX_GLAZE){ m.albedo = vec3(0.97, 0.99, 0.98); m.rough = 0.0; m.trans = 1.0; m.ior = 1.52; m.thin = 1.0; }
   else if(id == FX_PLATE){ m.albedo = srgbHex(0xeeece6); m.rough = 0.28; m.spec = 0.045; }
@@ -515,14 +551,7 @@ bool mat_fixtures(int id, vec3 p, inout Mat m){
     m.albedo = mix(srgbHex(0xf2f2ee), srgbHex(0x555555), t); m.rough = 0.15; m.spec = 0.05; }
   else if(id == FX_SCREW){ m.albedo = srgbHex(0xe8e6e0); m.rough = 0.3; m.spec = 0.045; }
   else if(id == FX_SIGN_CARD){
-    // tan card with dark brown-grey text on the room-facing side
-    vec3 base = srgbHex(0xd7a46c) * (0.97 + 0.06*vnoise(p*700.0));
-    m.albedo = base; m.rough = 0.55; m.spec = 0.04;
-    if(p.y < FX_SIGN_XY.y - 0.0005){
-      vec2 uv = vec2(p.x - FX_SIGN_XY.x, p.z - FX_DESK_TOP - 0.0045);
-      float ink = fx_card_ink(uv, gFoot);
-      m.albedo = mix(base, srgbHex(0x3a3028), ink*0.9);
-    }
+    fixtures_signShade(vec3(p.x - FX_SIGN_XY.x, p.y - FX_SIGN_XY.y, p.z - FX_DESK_TOP), m);
   }
   else if(id == FX_SIGN_BASE){ m.albedo = srgbHex(0x0d0d0d); m.rough = 0.12; m.spec = 0.05; }
   else if(id == FX_DEV_WHITE){
@@ -549,7 +578,7 @@ bool mat_fixtures(int id, vec3 p, inout Mat m){
   else if(id == FX_THERMO){ m.albedo = srgbHex(0xf0efea); m.rough = 0.3; m.spec = 0.045; }
   else if(id == FX_THERMO_LCD){
     // grey LCD with dark segment digits
-    vec2 l = vec2(p.x - 0.24, p.z - 1.245 - 0.022);
+    vec2 l = vec2(p.x - FX_THERMO_X, p.z - 1.245 - 0.022);
     float dig = 0.0;
     for(int i = 0; i < 2; i++){ vec2 q = l - vec2(-0.006 + 0.012*float(i), 0.0);
       float seg = min(min(sdBox2(q - vec2(0, 0.007), vec2(0.004, 0.0007)), sdBox2(q, vec2(0.004, 0.0007))),

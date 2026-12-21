@@ -12,5 +12,6 @@ cams={
  "S4_door":look((1.9,2.4,1.5),(0.0,1.2,1.2)),
 }
 room=json.load(open('/home/claude/sfo_sdf/scenes/room.json'))
-sc={"title":"S4 lattice look-dev (room + cameras)","include":["../../scenes/lighting.json"],"modules":["../../"+m for m in room["modules"]],"cameras":cams}
+mods=[m for m in room["modules"] if any(k in m for k in sys.argv[1:])] if len(sys.argv)>1 else room["modules"]
+sc={"title":"S4 lattice look-dev (room + cameras)","include":["../../scenes/lighting.json"],"modules":["../../"+m for m in mods],"cameras":cams}
 json.dump(sc,open('lattice_test.json','w'),indent=1)

@@ -1,0 +1,1457 @@
+{
+ "chair": {
+  "ok": true,
+  "s": 29.338,
+  "renders": [
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/chair.png",
+    "w": 400,
+    "h": 300,
+    "mode": 0,
+    "spp": 48,
+    "setup_s": 0.1,
+    "total_s": 26.2
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/turn/chair_0.png",
+    "w": 200,
+    "h": 150,
+    "mode": 1,
+    "spp": 1,
+    "setup_s": 0,
+    "total_s": 2.7
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/turn/chair_1.png",
+    "w": 200,
+    "h": 150,
+    "mode": 1,
+    "spp": 1,
+    "setup_s": 0,
+    "total_s": 0
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/turn/chair_2.png",
+    "w": 200,
+    "h": 150,
+    "mode": 1,
+    "spp": 1,
+    "setup_s": 0,
+    "total_s": 0
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/turn/chair_3.png",
+    "w": 200,
+    "h": 150,
+    "mode": 1,
+    "spp": 1,
+    "setup_s": 0,
+    "total_s": 0
+   }
+  ]
+ },
+ "desk": {
+  "ok": true,
+  "s": 26.808,
+  "renders": [
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/desk.png",
+    "w": 400,
+    "h": 300,
+    "mode": 0,
+    "spp": 48,
+    "setup_s": 0,
+    "total_s": 18.7
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/turn/desk_0.png",
+    "w": 200,
+    "h": 150,
+    "mode": 1,
+    "spp": 1,
+    "setup_s": 0,
+    "total_s": 7.7
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/turn/desk_1.png",
+    "w": 200,
+    "h": 150,
+    "mode": 1,
+    "spp": 1,
+    "setup_s": 0,
+    "total_s": 0
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/turn/desk_2.png",
+    "w": 200,
+    "h": 150,
+    "mode": 1,
+    "spp": 1,
+    "setup_s": 0,
+    "total_s": 0
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/turn/desk_3.png",
+    "w": 200,
+    "h": 150,
+    "mode": 1,
+    "spp": 1,
+    "setup_s": 0,
+    "total_s": 0
+   }
+  ]
+ },
+ "credenza": {
+  "ok": true,
+  "s": 46.901,
+  "renders": [
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/credenza.png",
+    "w": 400,
+    "h": 300,
+    "mode": 0,
+    "spp": 48,
+    "setup_s": 0.1,
+    "total_s": 36.4
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/turn/credenza_0.png",
+    "w": 200,
+    "h": 150,
+    "mode": 1,
+    "spp": 1,
+    "setup_s": 0,
+    "total_s": 10.2
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/turn/credenza_1.png",
+    "w": 200,
+    "h": 150,
+    "mode": 1,
+    "spp": 1,
+    "setup_s": 0,
+    "total_s": 0
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/turn/credenza_2.png",
+    "w": 200,
+    "h": 150,
+    "mode": 1,
+    "spp": 1,
+    "setup_s": 0,
+    "total_s": 0
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/turn/credenza_3.png",
+    "w": 200,
+    "h": 150,
+    "mode": 1,
+    "spp": 1,
+    "setup_s": 0,
+    "total_s": 0
+   }
+  ]
+ },
+ "shelf": {
+  "ok": true,
+  "s": 22.88,
+  "renders": [
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/shelf.png",
+    "w": 400,
+    "h": 300,
+    "mode": 0,
+    "spp": 48,
+    "setup_s": 0,
+    "total_s": 15.4
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/turn/shelf_0.png",
+    "w": 200,
+    "h": 150,
+    "mode": 1,
+    "spp": 1,
+    "setup_s": 0,
+    "total_s": 7.2
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/turn/shelf_1.png",
+    "w": 200,
+    "h": 150,
+    "mode": 1,
+    "spp": 1,
+    "setup_s": 0,
+    "total_s": 0
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/turn/shelf_2.png",
+    "w": 200,
+    "h": 150,
+    "mode": 1,
+    "spp": 1,
+    "setup_s": 0,
+    "total_s": 0
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/turn/shelf_3.png",
+    "w": 200,
+    "h": 150,
+    "mode": 1,
+    "spp": 1,
+    "setup_s": 0,
+    "total_s": 0
+   }
+  ]
+ },
+ "wastecounter": {
+  "ok": true,
+  "s": 24.613,
+  "renders": [
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/wastecounter.png",
+    "w": 400,
+    "h": 300,
+    "mode": 0,
+    "spp": 48,
+    "setup_s": 0,
+    "total_s": 16.3
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/turn/wastecounter_0.png",
+    "w": 200,
+    "h": 150,
+    "mode": 1,
+    "spp": 1,
+    "setup_s": 0,
+    "total_s": 8
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/turn/wastecounter_1.png",
+    "w": 200,
+    "h": 150,
+    "mode": 1,
+    "spp": 1,
+    "setup_s": 0,
+    "total_s": 0
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/turn/wastecounter_2.png",
+    "w": 200,
+    "h": 150,
+    "mode": 1,
+    "spp": 1,
+    "setup_s": 0,
+    "total_s": 0
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/turn/wastecounter_3.png",
+    "w": 200,
+    "h": 150,
+    "mode": 1,
+    "spp": 1,
+    "setup_s": 0,
+    "total_s": 0
+   }
+  ]
+ },
+ "print": {
+  "ok": true,
+  "s": 31.119,
+  "renders": [
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/print.png",
+    "w": 400,
+    "h": 300,
+    "mode": 0,
+    "spp": 48,
+    "setup_s": 0.1,
+    "total_s": 27.1
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/turn/print_0.png",
+    "w": 200,
+    "h": 150,
+    "mode": 1,
+    "spp": 1,
+    "setup_s": 0,
+    "total_s": 3.7
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/turn/print_1.png",
+    "w": 200,
+    "h": 150,
+    "mode": 1,
+    "spp": 1,
+    "setup_s": 0,
+    "total_s": 0
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/turn/print_2.png",
+    "w": 200,
+    "h": 150,
+    "mode": 1,
+    "spp": 1,
+    "setup_s": 0,
+    "total_s": 0
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/turn/print_3.png",
+    "w": 200,
+    "h": 150,
+    "mode": 1,
+    "spp": 1,
+    "setup_s": 0,
+    "total_s": 0
+   }
+  ]
+ },
+ "print_styles": {
+  "ok": true,
+  "s": 29.595,
+  "renders": [
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/print_styles.png",
+    "w": 400,
+    "h": 300,
+    "mode": 0,
+    "spp": 48,
+    "setup_s": 0.1,
+    "total_s": 25.7
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/turn/print_styles_0.png",
+    "w": 200,
+    "h": 150,
+    "mode": 1,
+    "spp": 1,
+    "setup_s": 0,
+    "total_s": 3.6
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/turn/print_styles_1.png",
+    "w": 200,
+    "h": 150,
+    "mode": 1,
+    "spp": 1,
+    "setup_s": 0,
+    "total_s": 0
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/turn/print_styles_2.png",
+    "w": 200,
+    "h": 150,
+    "mode": 1,
+    "spp": 1,
+    "setup_s": 0,
+    "total_s": 0
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/turn/print_styles_3.png",
+    "w": 200,
+    "h": 150,
+    "mode": 1,
+    "spp": 1,
+    "setup_s": 0,
+    "total_s": 0
+   }
+  ]
+ },
+ "wallplates": {
+  "ok": true,
+  "s": 13.514,
+  "renders": [
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/wallplates.png",
+    "w": 400,
+    "h": 300,
+    "mode": 0,
+    "spp": 48,
+    "setup_s": 0,
+    "total_s": 11.2
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/turn/wallplates_0.png",
+    "w": 200,
+    "h": 150,
+    "mode": 1,
+    "spp": 1,
+    "setup_s": 0,
+    "total_s": 2
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/turn/wallplates_1.png",
+    "w": 200,
+    "h": 150,
+    "mode": 1,
+    "spp": 1,
+    "setup_s": 0,
+    "total_s": 0
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/turn/wallplates_2.png",
+    "w": 200,
+    "h": 150,
+    "mode": 1,
+    "spp": 1,
+    "setup_s": 0,
+    "total_s": 0
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/turn/wallplates_3.png",
+    "w": 200,
+    "h": 150,
+    "mode": 1,
+    "spp": 1,
+    "setup_s": 0,
+    "total_s": 0
+   }
+  ]
+ },
+ "sign": {
+  "ok": true,
+  "s": 27.017,
+  "renders": [
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/sign.png",
+    "w": 400,
+    "h": 300,
+    "mode": 0,
+    "spp": 48,
+    "setup_s": 0.1,
+    "total_s": 23.5
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/turn/sign_0.png",
+    "w": 200,
+    "h": 150,
+    "mode": 1,
+    "spp": 1,
+    "setup_s": 0,
+    "total_s": 3.2
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/turn/sign_1.png",
+    "w": 200,
+    "h": 150,
+    "mode": 1,
+    "spp": 1,
+    "setup_s": 0,
+    "total_s": 0
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/turn/sign_2.png",
+    "w": 200,
+    "h": 150,
+    "mode": 1,
+    "spp": 1,
+    "setup_s": 0,
+    "total_s": 0
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/turn/sign_3.png",
+    "w": 200,
+    "h": 150,
+    "mode": 1,
+    "spp": 1,
+    "setup_s": 0,
+    "total_s": 0
+   }
+  ]
+ },
+ "ceiling": {
+  "ok": true,
+  "s": 61.037,
+  "renders": [
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/ceiling.png",
+    "w": 400,
+    "h": 300,
+    "mode": 0,
+    "spp": 48,
+    "setup_s": 0.1,
+    "total_s": 45.3
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/turn/ceiling_0.png",
+    "w": 200,
+    "h": 150,
+    "mode": 1,
+    "spp": 1,
+    "setup_s": 0,
+    "total_s": 15.3
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/turn/ceiling_1.png",
+    "w": 200,
+    "h": 150,
+    "mode": 1,
+    "spp": 1,
+    "setup_s": 0,
+    "total_s": 0
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/turn/ceiling_2.png",
+    "w": 200,
+    "h": 150,
+    "mode": 1,
+    "spp": 1,
+    "setup_s": 0,
+    "total_s": 0
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/turn/ceiling_3.png",
+    "w": 200,
+    "h": 150,
+    "mode": 1,
+    "spp": 1,
+    "setup_s": 0,
+    "total_s": 0
+   }
+  ]
+ },
+ "stone": {
+  "ok": true,
+  "s": 41.933,
+  "renders": [
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/stone.png",
+    "w": 400,
+    "h": 300,
+    "mode": 0,
+    "spp": 48,
+    "setup_s": 0.1,
+    "total_s": 34.9
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/turn/stone_0.png",
+    "w": 200,
+    "h": 150,
+    "mode": 1,
+    "spp": 1,
+    "setup_s": 0,
+    "total_s": 6.6
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/turn/stone_1.png",
+    "w": 200,
+    "h": 150,
+    "mode": 1,
+    "spp": 1,
+    "setup_s": 0,
+    "total_s": 0
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/turn/stone_2.png",
+    "w": 200,
+    "h": 150,
+    "mode": 1,
+    "spp": 1,
+    "setup_s": 0,
+    "total_s": 0
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/turn/stone_3.png",
+    "w": 200,
+    "h": 150,
+    "mode": 1,
+    "spp": 1,
+    "setup_s": 0,
+    "total_s": 0
+   }
+  ]
+ },
+ "lattice_moss": {
+  "ok": true,
+  "s": 59.843,
+  "renders": [
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/lattice_moss.png",
+    "w": 400,
+    "h": 300,
+    "mode": 0,
+    "spp": 48,
+    "setup_s": 0.1,
+    "total_s": 51.7
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/turn/lattice_moss_0.png",
+    "w": 200,
+    "h": 150,
+    "mode": 1,
+    "spp": 1,
+    "setup_s": 0,
+    "total_s": 7.7
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/turn/lattice_moss_1.png",
+    "w": 200,
+    "h": 150,
+    "mode": 1,
+    "spp": 1,
+    "setup_s": 0,
+    "total_s": 0
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/turn/lattice_moss_2.png",
+    "w": 200,
+    "h": 150,
+    "mode": 1,
+    "spp": 1,
+    "setup_s": 0,
+    "total_s": 0
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/turn/lattice_moss_3.png",
+    "w": 200,
+    "h": 150,
+    "mode": 1,
+    "spp": 1,
+    "setup_s": 0,
+    "total_s": 0
+   }
+  ]
+ },
+ "slats": {
+  "ok": true,
+  "s": 33.373,
+  "renders": [
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/slats.png",
+    "w": 400,
+    "h": 300,
+    "mode": 0,
+    "spp": 48,
+    "setup_s": 0,
+    "total_s": 22.2
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/turn/slats_0.png",
+    "w": 200,
+    "h": 150,
+    "mode": 1,
+    "spp": 1,
+    "setup_s": 0,
+    "total_s": 10.8
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/turn/slats_1.png",
+    "w": 200,
+    "h": 150,
+    "mode": 1,
+    "spp": 1,
+    "setup_s": 0,
+    "total_s": 0
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/turn/slats_2.png",
+    "w": 200,
+    "h": 150,
+    "mode": 1,
+    "spp": 1,
+    "setup_s": 0,
+    "total_s": 0
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/turn/slats_3.png",
+    "w": 200,
+    "h": 150,
+    "mode": 1,
+    "spp": 1,
+    "setup_s": 0,
+    "total_s": 0
+   }
+  ]
+ },
+ "bench": {
+  "ok": true,
+  "s": 31.864,
+  "renders": [
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/bench.png",
+    "w": 400,
+    "h": 300,
+    "mode": 0,
+    "spp": 48,
+    "setup_s": 0,
+    "total_s": 20.5
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/turn/bench_0.png",
+    "w": 200,
+    "h": 150,
+    "mode": 1,
+    "spp": 1,
+    "setup_s": 0,
+    "total_s": 11
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/turn/bench_1.png",
+    "w": 200,
+    "h": 150,
+    "mode": 1,
+    "spp": 1,
+    "setup_s": 0,
+    "total_s": 0
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/turn/bench_2.png",
+    "w": 200,
+    "h": 150,
+    "mode": 1,
+    "spp": 1,
+    "setup_s": 0,
+    "total_s": 0
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/turn/bench_3.png",
+    "w": 200,
+    "h": 150,
+    "mode": 1,
+    "spp": 1,
+    "setup_s": 0,
+    "total_s": 0
+   }
+  ]
+ },
+ "tubchair": {
+  "ok": true,
+  "s": 12.167,
+  "renders": [
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/tubchair.png",
+    "w": 400,
+    "h": 300,
+    "mode": 0,
+    "spp": 48,
+    "setup_s": 0,
+    "total_s": 10.4
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/turn/tubchair_0.png",
+    "w": 200,
+    "h": 150,
+    "mode": 1,
+    "spp": 1,
+    "setup_s": 0,
+    "total_s": 1.3
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/turn/tubchair_1.png",
+    "w": 200,
+    "h": 150,
+    "mode": 1,
+    "spp": 1,
+    "setup_s": 0,
+    "total_s": 0
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/turn/tubchair_2.png",
+    "w": 200,
+    "h": 150,
+    "mode": 1,
+    "spp": 1,
+    "setup_s": 0,
+    "total_s": 0
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/turn/tubchair_3.png",
+    "w": 200,
+    "h": 150,
+    "mode": 1,
+    "spp": 1,
+    "setup_s": 0,
+    "total_s": 0
+   }
+  ]
+ },
+ "people": {
+  "ok": true,
+  "s": 12.354,
+  "renders": [
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/people.png",
+    "w": 400,
+    "h": 300,
+    "mode": 0,
+    "spp": 48,
+    "setup_s": 0,
+    "total_s": 10.6
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/turn/people_0.png",
+    "w": 200,
+    "h": 150,
+    "mode": 1,
+    "spp": 1,
+    "setup_s": 0,
+    "total_s": 1.4
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/turn/people_1.png",
+    "w": 200,
+    "h": 150,
+    "mode": 1,
+    "spp": 1,
+    "setup_s": 0,
+    "total_s": 0
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/turn/people_2.png",
+    "w": 200,
+    "h": 150,
+    "mode": 1,
+    "spp": 1,
+    "setup_s": 0,
+    "total_s": 0
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/turn/people_3.png",
+    "w": 200,
+    "h": 150,
+    "mode": 1,
+    "spp": 1,
+    "setup_s": 0,
+    "total_s": 0
+   }
+  ]
+ },
+ "suitcase": {
+  "ok": true,
+  "s": 10.003,
+  "renders": [
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/suitcase.png",
+    "w": 400,
+    "h": 300,
+    "mode": 0,
+    "spp": 48,
+    "setup_s": 0,
+    "total_s": 8.4
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/turn/suitcase_0.png",
+    "w": 200,
+    "h": 150,
+    "mode": 1,
+    "spp": 1,
+    "setup_s": 0,
+    "total_s": 1.2
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/turn/suitcase_1.png",
+    "w": 200,
+    "h": 150,
+    "mode": 1,
+    "spp": 1,
+    "setup_s": 0,
+    "total_s": 0
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/turn/suitcase_2.png",
+    "w": 200,
+    "h": 150,
+    "mode": 1,
+    "spp": 1,
+    "setup_s": 0,
+    "total_s": 0
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/turn/suitcase_3.png",
+    "w": 200,
+    "h": 150,
+    "mode": 1,
+    "spp": 1,
+    "setup_s": 0,
+    "total_s": 0
+   }
+  ]
+ },
+ "chandelier": {
+  "ok": true,
+  "s": 11.777,
+  "renders": [
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/chandelier.png",
+    "w": 400,
+    "h": 300,
+    "mode": 0,
+    "spp": 48,
+    "setup_s": 0,
+    "total_s": 10.3
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/turn/chandelier_0.png",
+    "w": 200,
+    "h": 150,
+    "mode": 1,
+    "spp": 1,
+    "setup_s": 0,
+    "total_s": 1.2
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/turn/chandelier_1.png",
+    "w": 200,
+    "h": 150,
+    "mode": 1,
+    "spp": 1,
+    "setup_s": 0,
+    "total_s": 0
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/turn/chandelier_2.png",
+    "w": 200,
+    "h": 150,
+    "mode": 1,
+    "spp": 1,
+    "setup_s": 0,
+    "total_s": 0
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/turn/chandelier_3.png",
+    "w": 200,
+    "h": 150,
+    "mode": 1,
+    "spp": 1,
+    "setup_s": 0,
+    "total_s": 0
+   }
+  ]
+ },
+ "mat_core": {
+  "ok": true,
+  "s": 85.908,
+  "renders": [
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/materials/1.png",
+    "w": 240,
+    "h": 180,
+    "mode": 0,
+    "spp": 48,
+    "setup_s": 0,
+    "total_s": 4.3
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/materials/2.png",
+    "w": 240,
+    "h": 180,
+    "mode": 0,
+    "spp": 48,
+    "setup_s": 0,
+    "total_s": 4.2
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/materials/3.png",
+    "w": 240,
+    "h": 180,
+    "mode": 0,
+    "spp": 48,
+    "setup_s": 0,
+    "total_s": 4.2
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/materials/4.png",
+    "w": 240,
+    "h": 180,
+    "mode": 0,
+    "spp": 48,
+    "setup_s": 0,
+    "total_s": 4.4
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/materials/5.png",
+    "w": 240,
+    "h": 180,
+    "mode": 0,
+    "spp": 48,
+    "setup_s": 0,
+    "total_s": 4.5
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/materials/8.png",
+    "w": 240,
+    "h": 180,
+    "mode": 0,
+    "spp": 48,
+    "setup_s": 0,
+    "total_s": 4.3
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/materials/9.png",
+    "w": 240,
+    "h": 180,
+    "mode": 0,
+    "spp": 48,
+    "setup_s": 0,
+    "total_s": 4.2
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/materials/10.png",
+    "w": 240,
+    "h": 180,
+    "mode": 0,
+    "spp": 48,
+    "setup_s": 0,
+    "total_s": 4.4
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/materials/11.png",
+    "w": 240,
+    "h": 180,
+    "mode": 0,
+    "spp": 48,
+    "setup_s": 0,
+    "total_s": 4.3
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/materials/12.png",
+    "w": 240,
+    "h": 180,
+    "mode": 0,
+    "spp": 48,
+    "setup_s": 0,
+    "total_s": 4.1
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/materials/13.png",
+    "w": 240,
+    "h": 180,
+    "mode": 0,
+    "spp": 48,
+    "setup_s": 0,
+    "total_s": 4.1
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/materials/14.png",
+    "w": 240,
+    "h": 180,
+    "mode": 0,
+    "spp": 48,
+    "setup_s": 0,
+    "total_s": 4.1
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/materials/15.png",
+    "w": 240,
+    "h": 180,
+    "mode": 0,
+    "spp": 48,
+    "setup_s": 0,
+    "total_s": 4.4
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/materials/16.png",
+    "w": 240,
+    "h": 180,
+    "mode": 0,
+    "spp": 48,
+    "setup_s": 0,
+    "total_s": 4.1
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/materials/17.png",
+    "w": 240,
+    "h": 180,
+    "mode": 0,
+    "spp": 48,
+    "setup_s": 0,
+    "total_s": 4.2
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/materials/18.png",
+    "w": 240,
+    "h": 180,
+    "mode": 0,
+    "spp": 48,
+    "setup_s": 0,
+    "total_s": 4.4
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/materials/19.png",
+    "w": 240,
+    "h": 180,
+    "mode": 0,
+    "spp": 48,
+    "setup_s": 0,
+    "total_s": 4.6
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/materials/20.png",
+    "w": 240,
+    "h": 180,
+    "mode": 0,
+    "spp": 48,
+    "setup_s": 0,
+    "total_s": 4.3
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/materials/22.png",
+    "w": 240,
+    "h": 180,
+    "mode": 0,
+    "spp": 48,
+    "setup_s": 0,
+    "total_s": 4.3
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/materials/23.png",
+    "w": 240,
+    "h": 180,
+    "mode": 0,
+    "spp": 48,
+    "setup_s": 0,
+    "total_s": 4.2
+   }
+  ]
+ },
+ "mat_woods": {
+  "ok": true,
+  "s": 141.056,
+  "renders": [
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/materials/401.png",
+    "w": 240,
+    "h": 180,
+    "mode": 0,
+    "spp": 48,
+    "setup_s": 0,
+    "total_s": 10.4
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/materials/422.png",
+    "w": 240,
+    "h": 180,
+    "mode": 0,
+    "spp": 48,
+    "setup_s": 0,
+    "total_s": 11.1
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/materials/431.png",
+    "w": 240,
+    "h": 180,
+    "mode": 0,
+    "spp": 48,
+    "setup_s": 0,
+    "total_s": 10.6
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/materials/402.png",
+    "w": 240,
+    "h": 180,
+    "mode": 0,
+    "spp": 48,
+    "setup_s": 0,
+    "total_s": 11.7
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/materials/403.png",
+    "w": 240,
+    "h": 180,
+    "mode": 0,
+    "spp": 48,
+    "setup_s": 0,
+    "total_s": 10.9
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/materials/464.png",
+    "w": 240,
+    "h": 180,
+    "mode": 0,
+    "spp": 48,
+    "setup_s": 0,
+    "total_s": 10.7
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/materials/404.png",
+    "w": 240,
+    "h": 180,
+    "mode": 0,
+    "spp": 48,
+    "setup_s": 0,
+    "total_s": 11
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/materials/405.png",
+    "w": 240,
+    "h": 180,
+    "mode": 0,
+    "spp": 48,
+    "setup_s": 0,
+    "total_s": 10.3
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/materials/408.png",
+    "w": 240,
+    "h": 180,
+    "mode": 0,
+    "spp": 48,
+    "setup_s": 0,
+    "total_s": 10.8
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/materials/409.png",
+    "w": 240,
+    "h": 180,
+    "mode": 0,
+    "spp": 48,
+    "setup_s": 0,
+    "total_s": 10
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/materials/410.png",
+    "w": 240,
+    "h": 180,
+    "mode": 0,
+    "spp": 48,
+    "setup_s": 0,
+    "total_s": 10.6
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/materials/406.png",
+    "w": 240,
+    "h": 180,
+    "mode": 0,
+    "spp": 48,
+    "setup_s": 0,
+    "total_s": 11.4
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/materials/407.png",
+    "w": 240,
+    "h": 180,
+    "mode": 0,
+    "spp": 48,
+    "setup_s": 0,
+    "total_s": 11.4
+   }
+  ]
+ },
+ "mat_objects": {
+  "ok": true,
+  "s": 209.978,
+  "renders": [
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/materials/501.png",
+    "w": 240,
+    "h": 180,
+    "mode": 0,
+    "spp": 48,
+    "setup_s": 0.1,
+    "total_s": 15.6
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/materials/502.png",
+    "w": 240,
+    "h": 180,
+    "mode": 0,
+    "spp": 48,
+    "setup_s": 0,
+    "total_s": 16.9
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/materials/503.png",
+    "w": 240,
+    "h": 180,
+    "mode": 0,
+    "spp": 48,
+    "setup_s": 0,
+    "total_s": 16.3
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/materials/504.png",
+    "w": 240,
+    "h": 180,
+    "mode": 0,
+    "spp": 48,
+    "setup_s": 0,
+    "total_s": 17.6
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/materials/600.png",
+    "w": 240,
+    "h": 180,
+    "mode": 0,
+    "spp": 48,
+    "setup_s": 0,
+    "total_s": 15.7
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/materials/601.png",
+    "w": 240,
+    "h": 180,
+    "mode": 0,
+    "spp": 48,
+    "setup_s": 0,
+    "total_s": 15.7
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/materials/605.png",
+    "w": 240,
+    "h": 180,
+    "mode": 0,
+    "spp": 48,
+    "setup_s": 0,
+    "total_s": 16
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/materials/607.png",
+    "w": 240,
+    "h": 180,
+    "mode": 0,
+    "spp": 48,
+    "setup_s": 0,
+    "total_s": 17.1
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/materials/650.png",
+    "w": 240,
+    "h": 180,
+    "mode": 0,
+    "spp": 48,
+    "setup_s": 0,
+    "total_s": 15.7
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/materials/651.png",
+    "w": 240,
+    "h": 180,
+    "mode": 0,
+    "spp": 48,
+    "setup_s": 0,
+    "total_s": 15.9
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/materials/654.png",
+    "w": 240,
+    "h": 180,
+    "mode": 0,
+    "spp": 48,
+    "setup_s": 0,
+    "total_s": 15.2
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/materials/661.png",
+    "w": 240,
+    "h": 180,
+    "mode": 0,
+    "spp": 48,
+    "setup_s": 0,
+    "total_s": 15
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/materials/664.png",
+    "w": 240,
+    "h": 180,
+    "mode": 0,
+    "spp": 48,
+    "setup_s": 0,
+    "total_s": 17
+   }
+  ]
+ },
+ "mat_arch_lounge": {
+  "ok": true,
+  "s": 179.404,
+  "renders": [
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/materials/101.png",
+    "w": 240,
+    "h": 180,
+    "mode": 0,
+    "spp": 48,
+    "setup_s": 0.1,
+    "total_s": 15.6
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/materials/104.png",
+    "w": 240,
+    "h": 180,
+    "mode": 0,
+    "spp": 48,
+    "setup_s": 0,
+    "total_s": 16.9
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/materials/105.png",
+    "w": 240,
+    "h": 180,
+    "mode": 0,
+    "spp": 48,
+    "setup_s": 0,
+    "total_s": 17.3
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/materials/807.png",
+    "w": 240,
+    "h": 180,
+    "mode": 0,
+    "spp": 48,
+    "setup_s": 0,
+    "total_s": 17.7
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/materials/808.png",
+    "w": 240,
+    "h": 180,
+    "mode": 0,
+    "spp": 48,
+    "setup_s": 0,
+    "total_s": 15.5
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/materials/809.png",
+    "w": 240,
+    "h": 180,
+    "mode": 0,
+    "spp": 48,
+    "setup_s": 0,
+    "total_s": 17
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/materials/810.png",
+    "w": 240,
+    "h": 180,
+    "mode": 0,
+    "spp": 48,
+    "setup_s": 0,
+    "total_s": 15.3
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/materials/817.png",
+    "w": 240,
+    "h": 180,
+    "mode": 0,
+    "spp": 48,
+    "setup_s": 0,
+    "total_s": 15.5
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/materials/813.png",
+    "w": 240,
+    "h": 180,
+    "mode": 0,
+    "spp": 48,
+    "setup_s": 0,
+    "total_s": 16.1
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/materials/102.png",
+    "w": 240,
+    "h": 180,
+    "mode": 0,
+    "spp": 48,
+    "setup_s": 0,
+    "total_s": 16.7
+   },
+   {
+    "out": "/home/claude/sfo_sdf/library/gallery/materials/800.png",
+    "w": 240,
+    "h": 180,
+    "mode": 0,
+    "spp": 48,
+    "setup_s": 0,
+    "total_s": 15.4
+   }
+  ]
+ }
+}

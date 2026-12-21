@@ -26,21 +26,20 @@
 
 // ---------------- room numbers (SPEC frame, metres) ----------------
 const float FUR_WALL_Y   = 6.64;   // desk wall (stone face)
-const float FUR_DESK_X0  = 0.18;   // first desk's left end
-const float FUR_DESK_P   = 1.55;   // desk pitch
-const float FUR_DESK_W   = 1.546;  // desk width (4 mm gap between neighbours)
-const float FUR_DESK_D   = 0.66;
+// desk edges along x (S13 plan_v2 final: -0.01 / 1.56 / 3.18 / 4.81); 2 mm gap each side of a joint
+const vec4  FUR_DESK_E   = vec4(-0.01, 1.56, 3.18, 4.81);
+const float FUR_DESK_D   = 0.60;
 const float FUR_DESK_H   = 0.74;
-const float FUR_END_X    = 6.20;   // slat face of the end wall (S2: slat fronts at x = 6.20)
-const float FUR_CR_D     = 0.58;   // credenza depth incl. 2 cm top overhang (IMG_4973 fit 0.55-0.62)
-const float FUR_CR_L     = 1.36;   // length at the wall (IMG_4973 fit); the right end follows the slat
-                                   // partition (29 deg), so the front is L + 0.55*D = 1.68 long
-const vec2  FUR_SKEW_N   = vec2(0.8760,0.4823);   // right-end plane normal in the credenza's (x,y) frame
-const float FUR_CR_H     = 0.87;
-const float FUR_SH_Z0    = 1.82;   // lower floating shelf, top surface (from video 2.5-3 s)
-const float FUR_SH_Z1    = 2.34;   // upper floating shelf, top surface
-const float FUR_SH_L     = 1.34;   // shelf length at the wall (from the stone wall); right end skewed like the credenza
-const float FUR_SH_D     = 0.25;
+const float FUR_END_X    = 6.306;  // slat face of the end wall (S13 final / S19 arch v2)
+const float FUR_CR_D     = 0.665;   // credenza depth from the end-wall face incl. 2 cm top overhang (S13 plan_v2)
+const float FUR_CR_L     = 1.34;   // length at the wall = end-wall width (S7 4973 fit 1.36, S13 plan_v2: 1.34)
+                                   // the right end follows the slat partition (25 deg at the junction, S13)
+const vec2  FUR_SKEW_N   = vec2(0.9077,0.4196);   // right-end plane normal in the credenza's (x,y) frame
+const float FUR_CR_H     = 0.86;
+const float FUR_SH_Z0    = 1.78;   // lower floating shelf, top surface (S13 plan_v2; S7 video estimate 1.82)
+const float FUR_SH_Z1    = 2.28;   // upper floating shelf, top surface (S7 video estimate 2.34)
+const float FUR_SH_L     = 1.33;   // shelf length at the wall (from the stone wall); right end skewed like the credenza
+const float FUR_SH_D     = 0.17;   // S13 plan_v2 (front edge from the wall)
 
 void fur_add(inout float d, inout float id, float dd, float mid){ if(dd<d){ d=dd; id=mid; } }
 // box from min/max corners
@@ -215,14 +214,13 @@ float fur_wasteCounter(vec3 q, out float id){
 void map_furniture(vec3 p, inout vec2 res){
   float id;
   // ---- three desks against the desk wall
-  vec3 dc=vec3(FUR_DESK_X0+FUR_DESK_P*1.5, FUR_WALL_Y-FUR_DESK_D*0.5, FUR_DESK_H*0.5);
-  if(sdBox(p-dc, vec3(FUR_DESK_P*1.5+0.01, FUR_DESK_D*0.5+0.01, FUR_DESK_H*0.5+0.01)) < res.x){
-    float cx=(p.x-FUR_DESK_X0)/FUR_DESK_P-0.5;
-    float i0=clamp(round(cx),0.0,2.0);
-    float i1=clamp(i0+(cx>i0?1.0:-1.0),0.0,2.0);       // neighbour on the near side (no overstep at gaps)
-    for(int k=0;k<2;k++){ float i=k==0?i0:i1; if(k==1 && i1==i0) break;
-      vec3 q=p-vec3(FUR_DESK_X0+FUR_DESK_P*(i+0.5), FUR_WALL_Y-0.003-FUR_DESK_D*0.5, 0.0);
-      float d=fur_desk(q, FUR_DESK_W, FUR_DESK_D, FUR_DESK_H, id);
+  vec3 dc=vec3((FUR_DESK_E.x+FUR_DESK_E.w)*0.5, FUR_WALL_Y-FUR_DESK_D*0.5, FUR_DESK_H*0.5);
+  if(sdBox(p-dc, vec3((FUR_DESK_E.w-FUR_DESK_E.x)*0.5+0.01, FUR_DESK_D*0.5+0.01, FUR_DESK_H*0.5+0.01)) < res.x){
+    for(int i=0;i<3;i++){
+      float e0=FUR_DESK_E[i]+0.002, e1=FUR_DESK_E[i+1]-0.002;
+      vec3 q=p-vec3((e0+e1)*0.5, FUR_WALL_Y-0.003-FUR_DESK_D*0.5, 0.0);
+      if(sdBox(q-vec3(0,0,FUR_DESK_H*0.5), vec3((e1-e0)*0.5,FUR_DESK_D*0.5,FUR_DESK_H*0.5)+0.01) > res.x) continue;
+      float d=fur_desk(q, e1-e0, FUR_DESK_D, FUR_DESK_H, id);
       addObj(res,d,id); }
   }
   // ---- credenza on the end wall: local x runs from the desk wall (y 6.64) toward -y, local y toward the wall
@@ -237,10 +235,10 @@ void map_furniture(vec3 p, inout vec2 res){
     d=smax(d, dot(qs.xy-vec2(FUR_SH_L,0.0),FUR_SKEW_N)+0.01, 0.003);   // right end follows the partition
     addObj(res,d,float(FUR_METAL_K)); }
   // ---- waste counter behind the slat partition's free end (storefront side)
-  // S2: A = (2.10,2.45) is the free end of the room-side slat face, partition 0.20 thick; axis = chord A->B (34.6 deg)
-  const vec2 fe=vec2(2.10,2.45), ua=vec2(-0.8223,-0.5690), va=vec2(0.5690,-0.8223);
+  // S19: free end of the room-side slat face (1.601,2.356), partition 0.20 thick; axis = arc tangent there (39 deg)
+  const vec2 fe=vec2(1.601,2.356), ua=vec2(-0.7771,-0.6293), va=vec2(0.6293,-0.7771);
   vec2 rel=p.xy-fe;
-  vec3 qw=vec3(dot(rel,ua)+0.28, dot(rel,va)-0.45, p.z);
+  vec3 qw=vec3(dot(rel,ua)+0.50, dot(rel,va)-0.45, p.z);   // 0.5 m back from the free end: clear of the bench's round end
   if(sdBox(qw-vec3(0,0,0.47), vec3(FUR_WC_HALF+0.04,0.48)) < res.x){
     float d=fur_wasteCounter(qw,id); addObj(res,d,id); }
 }

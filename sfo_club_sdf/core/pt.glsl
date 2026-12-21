@@ -39,9 +39,11 @@ uniform sampler2D uDFG;     // 32x32 GGX table: r = A, g = B (split-sum, F = F0*
 uniform int  uNumLights;
 uniform vec4 uL[MAXL*LV];
 
+#ifndef SDF_WAVE_PASS   // the split (wavefront) tracer, core/pt_wave.glsl, has its own outputs and main()
 layout(location=0) out vec4 outColor;
 layout(location=1) out vec4 outAux1;
 layout(location=2) out vec4 outAux2;
+#endif
 
 // ---------------- random numbers ----------------
 uint gSeed;
@@ -313,6 +315,7 @@ vec3 lightHitsMIS(vec3 ro, vec3 rd, float tmax, vec3 pp, vec3 pn, bool ts, float
   return L;
 }
 
+#ifndef SDF_WAVE_PASS
 // ---------------- integrator ----------------
 vec3 clampC(vec3 c){ float mx=max(c.r,max(c.g,c.b)); return mx>uClampInd? c*(uClampInd/mx) : c; }
 vec3 gAovA; vec3 gAovN; float gAovZ; bool gAovSet;
@@ -439,3 +442,4 @@ void main(){
   outAux1=a1+vec4(sa,sm);
   outAux2=a2+vec4(sn,sz);
 }
+#endif // SDF_WAVE_PASS

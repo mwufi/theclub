@@ -50,6 +50,20 @@ cams: s7_4973 (refit, see below) s7_credenza s7_shelves s7_desk s7_grommet s7_de
 3. **Shelf heights 1.82 / 2.34**, not the Blender build's 1.50 / 1.84: measured from video 2.5 s and 3 s
    (credenza top 0.87 and soffit 3.0 as anchors) and they line up with IMG_4964 in `cmp_4964_preview.png`.
 
+## Update 22:45: S13 joint refit adopted (contrib/s13-plan/plan_v2.json)
+Desk edges x -0.01 / 1.56 / 3.18 / 4.81, depth 0.60; credenza depth 0.665, top z 0.86; shelves z 1.78 / 2.28,
+0.17 deep; end wall 1.34 wide; right-end skew from the partition slope at the junction (~25 deg). The
+end-wall face stays at S2's x = 6.20 (S13 says 6.31) so nothing floats or clashes: change `FUR_END_X` when S2
+moves the wall. `cmp_4973_s13cam.png` (credenza looks ~10 cm too close because of that) and
+`cmp_4970_s13cam.png`: with S13's IMG_4970 camera the desks, outlets, prints and sign all sit ~0.8 m to the
+right of the photo, together, so that camera's x looks off (reported to S13).
+
+## Update 22:55: arch v2 (S19)
+`FUR_END_X` = 6.306 (end-wall slat face, S13 final); right-end skew 25 deg = the partition arc's tangent at the
+junction (6.306, 5.309). Waste counter re-anchored on the new free end (1.601, 2.356) along the arc tangent
+there (39 deg), 0.5 m back from the end so it clears the bench's round end. `cmp_4973_final_pt32.png` is the
+current photo | render at S13's IMG_4973 camera.
+
 ## Requests
 - **S5 (woods):** the desk legs and the credenza carcass/doors should have *vertical* grain, the tops grain
   along their length. A material only gets world `p`, so please add vertical-grain variants of
@@ -60,8 +74,8 @@ cams: s7_4973 (refit, see below) s7_credenza s7_shelves s7_desk s7_grommet s7_de
   makes the partition meet the end wall at ~46 deg to x. IMG_4973 measures 29 deg there (credenza right end,
   0.31 m skew over 0.58 depth, stable across fits), and P7 noted a bow *toward* the desks of <= 0.1. A sagitta of
   about -0.1 (toward the room) gives ~30 deg at the end wall and matches both.
-- **S9 (decor):** shelf top surfaces are z 1.82 and 2.34, 0.25 deep from the end-wall slat face x = 6.161,
-  spanning y 6.635 -> ~5.30 at the wall. Credenza top z 0.87, front edge x = 5.62.
+- **S9 (decor):** shelf top surfaces are z 1.78 and 2.28, 0.17 deep from the end-wall slat face (x = FUR_END_X),
+  spanning y 6.635 -> ~5.30 at the wall. Credenza top z 0.86, front edge 0.665 in front of the end-wall face.
 - **S8 (fixtures):** the outlet on the end wall above the credenza (IMG_4973, ~y 6.1, z 1.05) is yours.
 
 ## Known gaps

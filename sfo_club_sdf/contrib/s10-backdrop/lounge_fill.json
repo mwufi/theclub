@@ -1,37 +1,21 @@
 {
- "title": "S10 backdrop test + suggested lounge fill lights",
+ "title": "S10: room.json + suggested lounge lights (beyond the glass)",
  "include": [
-  "../../scenes/lighting.json"
+  "../../scenes/room.json"
  ],
- "defines": [
-  "RB_NO_CEILING",
-  "BACKDROP_FILL_LIGHTS"
- ],
- "modules": [
-  "modules/woods.glsl",
-  "modules/room_blockout.glsl",
-  "modules/arch.glsl",
-  "modules/stone.glsl",
-  "modules/lattice.glsl",
-  "modules/chair.glsl",
-  "modules/furniture.glsl",
-  "modules/fixtures.glsl",
-  "modules/decor.glsl",
-  "modules/backdrop.glsl",
-  "contrib/s10-backdrop/test_room_clip.glsl",
-  "modules/lighting.glsl"
- ],
+ "modules": [],
  "lights": [
   {
    "type": "rect",
+   "name": "s10_field",
    "pos": [
-    -1.5,
     -3.0,
+    -0.9,
     3.7
    ],
    "size": [
-    4.0,
-    3.6
+    7.0,
+    4.6
    ],
    "u": [
     1,
@@ -48,18 +32,19 @@
     0.93,
     0.82
    ],
-   "power": 70
+   "power": 111.3
   },
   {
    "type": "rect",
+   "name": "s10_field",
    "pos": [
-    3.5,
     -3.0,
+    -5.7,
     3.7
    ],
    "size": [
-    4.0,
-    3.6
+    7.0,
+    4.6
    ],
    "u": [
     1,
@@ -76,18 +61,19 @@
     0.93,
     0.82
    ],
-   "power": 70
+   "power": 111.3
   },
   {
    "type": "rect",
+   "name": "s10_field",
    "pos": [
-    -1.5,
-    -7.0,
+    5.0,
+    -0.9,
     3.7
    ],
    "size": [
-    4.0,
-    3.6
+    7.0,
+    4.6
    ],
    "u": [
     1,
@@ -104,18 +90,19 @@
     0.93,
     0.82
    ],
-   "power": 70
+   "power": 111.3
   },
   {
    "type": "rect",
+   "name": "s10_field",
    "pos": [
-    3.5,
-    -7.0,
+    5.0,
+    -5.7,
     3.7
    ],
    "size": [
-    4.0,
-    3.6
+    7.0,
+    4.6
    ],
    "u": [
     1,
@@ -132,7 +119,123 @@
     0.93,
     0.82
    ],
-   "power": 70
+   "power": 111.3
+  },
+  {
+   "type": "rect",
+   "name": "s10_deep",
+   "pos": [
+    -4.0,
+    -12.0,
+    3.25
+   ],
+   "size": [
+    9.0,
+    5.0
+   ],
+   "u": [
+    1,
+    0,
+    0
+   ],
+   "v": [
+    0,
+    -1,
+    0
+   ],
+   "color": [
+    1.0,
+    0.9,
+    0.78
+   ],
+   "power": 113.1
+  },
+  {
+   "type": "rect",
+   "name": "s10_deep",
+   "pos": [
+    -4.0,
+    -18.0,
+    3.25
+   ],
+   "size": [
+    9.0,
+    5.0
+   ],
+   "u": [
+    1,
+    0,
+    0
+   ],
+   "v": [
+    0,
+    -1,
+    0
+   ],
+   "color": [
+    1.0,
+    0.9,
+    0.78
+   ],
+   "power": 113.1
+  },
+  {
+   "type": "rect",
+   "name": "s10_deep",
+   "pos": [
+    6.0,
+    -12.0,
+    3.25
+   ],
+   "size": [
+    9.0,
+    5.0
+   ],
+   "u": [
+    1,
+    0,
+    0
+   ],
+   "v": [
+    0,
+    -1,
+    0
+   ],
+   "color": [
+    1.0,
+    0.9,
+    0.78
+   ],
+   "power": 113.1
+  },
+  {
+   "type": "rect",
+   "name": "s10_deep",
+   "pos": [
+    6.0,
+    -18.0,
+    3.25
+   ],
+   "size": [
+    9.0,
+    5.0
+   ],
+   "u": [
+    1,
+    0,
+    0
+   ],
+   "v": [
+    0,
+    -1,
+    0
+   ],
+   "color": [
+    1.0,
+    0.9,
+    0.78
+   ],
+   "power": 113.1
   }
  ],
  "cameras": {
@@ -304,5 +407,8 @@
    "portrait": false,
    "aspect": 1.3333333333333333
   }
- }
+ },
+ "defines": [
+  "ARCH_DOOR_OPEN"
+ ]
 }

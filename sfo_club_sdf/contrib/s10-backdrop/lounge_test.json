@@ -1,7 +1,8 @@
 {
  "title": "S10 backdrop test: room + lounge, room ceiling clipped",
  "include": [
-  "../../scenes/lighting.json"
+  "../../scenes/lighting.json",
+  "../../scenes/cameras.json"
  ],
  "defines": [
   "RB_NO_CEILING"

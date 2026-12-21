@@ -1,0 +1,6 @@
+[
+ [
+  "Mat m=defaultMat(gn); getMaterial(int(hit.y+0.5), p, m);",
+  "Mat m=defaultMat(gn); m.albedo=vec3(0.5+0.4*fract(hit.y*0.37));"
+ ]
+]

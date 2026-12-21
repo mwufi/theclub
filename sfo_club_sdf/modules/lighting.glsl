@@ -28,11 +28,11 @@
 #define LIGHTING_DL_VIS 12.0
 
 // <make_lighting.py> generated: do not edit by hand
-const int   lighting_NCOVE = 11;
-const vec2  lighting_COVE[11] = vec2[11](vec2(0.4000,2.8380),vec2(0.4000,6.2400),vec2(5.8000,6.2400),vec2(5.7880,5.1410),vec2(5.1760,4.7020),vec2(4.5510,4.2830),vec2(3.9130,3.8840),vec2(3.2620,3.5050),vec2(2.6000,3.1470),vec2(1.9270,2.8110),vec2(0.4000,2.8380));
-const float lighting_COVE_Z = 3.0400, lighting_COVE_SETBACK = -0.0500, lighting_COVE_TILT = 0.8727;
+const int   lighting_NCOVE = 14;
+const vec2  lighting_COVE[14] = vec2[14](vec2(0.4000,2.8380),vec2(0.4000,6.2400),vec2(5.9060,6.2400),vec2(5.9050,5.8000),vec2(5.8570,5.6250),vec2(5.5870,5.4050),vec2(4.9460,5.0710),vec2(4.3160,4.7180),vec2(3.6980,4.3450),vec2(3.0910,3.9530),vec2(2.4970,3.5420),vec2(1.9160,3.1130),vec2(1.3300,2.8500),vec2(0.4000,2.8380));
+const float lighting_COVE_Z = 3.0780, lighting_COVE_SETBACK = -0.0250, lighting_COVE_TILT = 0.1745;
 const float lighting_COVE_LM_PER_M = 300.0, lighting_COVE_W = 0.0120;
-const vec3  lighting_COVE_COL = vec3(2.0429,0.7770,0.1384);  // 2500 K, luminance 1
+const vec3  lighting_COVE_COL = vec3(2.1943,0.7370,0.0881);  // 2300 K, luminance 1
 const vec3  lighting_DL_COL   = vec3(1.7546,0.8493,0.2711);  // 3000 K
 const vec2  lighting_DL[2] = vec2[2](vec2(3.65,5.36), vec2(5.67,5.36));
 const float lighting_DL_LM = 2500.0;

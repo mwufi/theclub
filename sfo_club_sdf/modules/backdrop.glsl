@@ -54,16 +54,16 @@
 const float BD_FIELD_Z = 3.75;          // perforated field (underside)
 const float BD_RING1_Z = 3.30;          // first bulkhead underside
 const float BD_RING2_Z = 3.00;          // outer ceiling underside
-const vec2  BD_OVAL_C  = vec2(1.5, -1.5);
-const vec2  BD_OVAL1   = vec2(7.5, 5.5); // semi-axes, field edge
-const vec2  BD_OVAL2   = vec2(9.0, 7.0); // second ring
-const float BD_BACK_Y  = -12.5;          // back wall
-const float BD_XMIN    = -6.5, BD_XMAX = 9.5;
+const vec2  BD_OVAL_C  = vec2(1.0, -2.6);
+const vec2  BD_OVAL1   = vec2(8.0, 6.6); // semi-axes, field edge (far edge y -9.2)
+const vec2  BD_OVAL2   = vec2(13.5, 14.4); // second ring (far edge y -17)
+const float BD_BACK_Y  = -24.0;          // back wall
+const float BD_XMIN    = -14.0, BD_XMAX = 16.0;
 const float BD_HOLE_EMIT = 22.0;         // plenum radiance seen through a hole
 // people / chair grid
-const vec2  BD_GRID_O  = vec2(-5.4, -9.8);
+const vec2  BD_GRID_O  = vec2(-9.8, -20.0);
 const float BD_GRID_S  = 1.45;
-const ivec2 BD_GRID_N  = ivec2(10, 5);   // x cells, y cells  -> y up to -2.55
+const ivec2 BD_GRID_N  = ivec2(15, 12);  // x cells, y cells  -> x up to 11.95, y up to -2.6
 
 // ---------------- helpers ----------------
 // signed distance to the region the backdrop may occupy (negative inside)
@@ -252,7 +252,9 @@ void backdrop_peopleGrid(vec3 p, inout vec2 res){
   vec2 bd = BD_GRID_S*0.5 - abs(lq);
   float cellB = min(bd.x, bd.y) + 0.08;
   float h0 = ihash2(ci + ivec2(11, 3)), h1 = ihash2(ci + ivec2(5, 29)), h2 = ihash2(ci + ivec2(71, 13)), h3 = ihash2(ci + ivec2(2, 97));
-  bool barZone = cc.x > 3.3 && cc.y < -6.2;
+  bool barZone = cc.x > 5.5 && cc.y < -10.5 && cc.y > -16.5;
+  bool hedgeZone = abs(cc.y + 13.0) < 1.0 && abs(cc.x - 1.0) < 5.0;
+  if(hedgeZone){ addObj(res, cellB, float(BD_DRYWALL)); return; }
   float best = 1e9, mid = 0.0, m;
   bool chair = !barZone && h0 < 0.82;
   bool person = chair ? h2 < 0.78 : h0 < 0.97;
@@ -279,30 +281,30 @@ void backdrop_peopleGrid(vec3 p, inout vec2 res){
 }
 
 void backdrop_bar(vec3 p, inout vec2 res){
-  if(sdBox(p - vec3(5.6, -7.9, 1.65), vec3(2.0, 1.9, 1.75)) > res.x) return;
+  if(sdBox(p - vec3(8.5, -13.0, 1.5), vec3(3.0, 2.3, 1.6)) > res.x) return;
   // oak canopy
-  addObj(res, sdRoundBox(p - vec3(5.6, -7.9, 2.74), vec3(1.8, 1.3, 0.14), 0.01), float(BD_OAK));
+  addObj(res, sdRoundBox(p - vec3(8.5, -13.0, 2.54), vec3(2.7, 2.0, 0.14), 0.01), float(BD_OAK));
   // black slatted column (grooves every 4 cm on both faces)
-  { vec3 c = p - vec3(4.95, -6.85, 1.3);
-    float col = sdBox(c, vec3(0.26, 0.26, 1.3));
+  { vec3 c = p - vec3(6.8, -11.6, 1.2);
+    float col = sdBox(c, vec3(0.26, 0.26, 1.2));
     if(col < 0.06){ float sx = mod(c.x + 0.02, 0.04) - 0.02, sy = mod(c.y + 0.02, 0.04) - 0.02;
-      col = max(col, -max(sdBox(vec3(sx, c.y, c.z), vec3(0.006, 0.4, 1.25)), -(abs(c.y) - 0.24)));
-      col = max(col, -max(sdBox(vec3(c.x, sy, c.z), vec3(0.4, 0.006, 1.25)), -(abs(c.x) - 0.24))); }
+      col = max(col, -max(sdBox(vec3(sx, c.y, c.z), vec3(0.006, 0.4, 1.15)), -(abs(c.y) - 0.24)));
+      col = max(col, -max(sdBox(vec3(c.x, sy, c.z), vec3(0.4, 0.006, 1.15)), -(abs(c.x) - 0.24))); }
     addObj(res, col, float(BD_BLACK)); }
   // counter: oak front, quartz top
-  addObj(res, sdBox(p - vec3(5.7, -8.45, 0.52), vec3(1.5, 0.32, 0.52)), float(BD_OAK));
-  addObj(res, sdRoundBox(p - vec3(5.7, -8.45, 1.06), vec3(1.55, 0.36, 0.02), 0.006), float(BD_QUARTZ));
+  addObj(res, sdBox(p - vec3(8.6, -14.0, 0.52), vec3(2.2, 0.32, 0.52)), float(BD_OAK));
+  addObj(res, sdRoundBox(p - vec3(8.6, -14.0, 1.06), vec3(2.25, 0.36, 0.02), 0.006), float(BD_QUARTZ));
   // backlit shelving behind the counter
-  addObj(res, sdBox(p - vec3(5.7, -9.25, 1.6), vec3(1.6, 0.06, 0.75)), float(BD_BACKLIT));
-  { vec3 s = p - vec3(5.7, -9.1, 1.2); s.z = mod(s.z + 0.2, 0.4) - 0.2;
-    addObj(res, max(sdBox(s, vec3(1.6, 0.12, 0.012)), abs(p.z - 1.6) - 0.82), float(BD_BLACK)); }
+  addObj(res, sdBox(p - vec3(8.6, -14.8, 1.45), vec3(2.3, 0.06, 0.7)), float(BD_BACKLIT));
+  { vec3 s = p - vec3(8.6, -14.65, 1.05); s.z = mod(s.z + 0.2, 0.4) - 0.2;
+    addObj(res, max(sdBox(s, vec3(2.3, 0.12, 0.012)), abs(p.z - 1.45) - 0.75), float(BD_BLACK)); }
   // hoop pendants under the canopy (3, by limited repetition)
-  { float k; float hx = opRepLim(p.x - 5.4, 0.75, 0.0, 2.0, k);
-    vec3 h = vec3(hx, p.y + 7.4, p.z - 2.2); h.yz = rot2(1.2)*h.yz;
+  { float k; float hx = opRepLim(p.x - 7.4, 0.9, 0.0, 2.0, k);
+    vec3 h = vec3(hx, p.y + 12.6, p.z - 1.95); h.yz = rot2(1.2)*h.yz;
     addObj(res, sdTorusZ(h, 0.22, 0.012), float(BD_HOOP));
-    addObj(res, sdCapsule(vec3(hx, p.y + 7.4, p.z), vec3(0, 0, 2.4), vec3(0, 0, 2.6), 0.004), float(BD_BLACK)); }
+    addObj(res, sdCapsule(vec3(hx, p.y + 12.6, p.z), vec3(0, 0, 2.15), vec3(0, 0, 2.42), 0.004), float(BD_BLACK)); }
   // exit sign hanging from the first bulkhead
-  addObj(res, sdBox(p - vec3(5.0, -6.3, 3.12), vec3(0.16, 0.02, 0.08)), float(BD_EXIT));
+  addObj(res, sdBox(p - vec3(7.0, -10.95, 2.92), vec3(0.16, 0.02, 0.08)), float(BD_EXIT));
 }
 
 void backdrop_back(vec3 p, inout vec2 res){
@@ -312,15 +314,15 @@ void backdrop_back(vec3 p, inout vec2 res){
   addObj(res, BD_XMAX - p.x, float(BD_DRYWALL));
   // black door frames with backlit panels on the back wall
   if(p.y < BD_BACK_Y + 0.3){
-    float k; float fx = opRepLim(p.x - 0.75, 0.56, 0.0, 4.0, k);
-    vec3 q = vec3(fx, p.y - BD_BACK_Y, p.z - 1.35);
-    float fr = sdBox(q, vec3(0.24, 0.06, 1.35));
-    fr = max(fr, -sdBox(q - vec3(0, 0.05, -0.05), vec3(0.19, 0.06, 1.25)));
+    float k; float fx = opRepLim(p.x + 1.2, 0.62, 0.0, 5.0, k);
+    vec3 q = vec3(fx, p.y - BD_BACK_Y, p.z - 1.225);
+    float fr = sdBox(q, vec3(0.26, 0.06, 1.225));
+    fr = max(fr, -sdBox(q - vec3(0, 0.05, -0.05), vec3(0.21, 0.06, 1.125)));
     addObj(res, fr, float(BD_BLACK));
-    addObj(res, sdBox(q - vec3(0, 0.0, -0.05), vec3(0.19, 0.02, 1.25)), float(BD_BACKLIT));
+    addObj(res, sdBox(q - vec3(0, 0.0, -0.05), vec3(0.21, 0.02, 1.125)), float(BD_BACKLIT));
   }
   // planter hedge row in front of the back wall
-  { vec3 q = p - vec3(0.2, -10.9, 0.0);
+  { vec3 q = p - vec3(1.0, -13.0, 0.0);
     if(sdBox(q - vec3(0, 0, 0.75), vec3(3.9, 0.4, 0.8)) < res.x){
       addObj(res, sdBox(q - vec3(0, 0, 0.42), vec3(3.7, 0.26, 0.42)), float(BD_PLANTER));
       float hed = sdRoundBox(q - vec3(0, 0, 1.08), vec3(3.65, 0.24, 0.25), 0.17);
@@ -329,19 +331,19 @@ void backdrop_back(vec3 p, inout vec2 res){
     }
   }
   // chandeliers hanging from the outer ceiling
-  { vec3 c = p.x < -3.05 ? vec3(-4.6, -10.6, 2.55) : (p.x < 0.8 ? vec3(-1.5, -11.2, 2.55) : vec3(3.1, -11.0, 2.55));
+  { vec3 c = p.x < -5.5 ? vec3(-8.5, -21.0, 2.1) : (p.x < 0.0 ? vec3(-4.0, -20.0, 2.1) : vec3(4.0, -20.0, 2.1));
     vec3 q = p - c;
     if(sdBox(q - vec3(0, 0, 0.3), vec3(0.4, 0.4, 0.75)) < res.x){
       float m; float d = backdrop_chandelier(q, 0.32, m); addObj(res, d, m);
     } else addObj(res, max(sdBox(q - vec3(0, 0, 0.3), vec3(0.4, 0.4, 0.75)), 0.0) + 0.0*abs(p.x - 0.8), float(BD_DRYWALL));
   }
   // white partition with a TV, seen through the 45 deg return
-  { vec3 q = p - vec3(5.4, -2.35, 1.6);
+  { vec3 q = p - vec3(5.0, -2.35, 1.6);
     if(sdBox(q, vec3(1.9, 0.25, 1.75)) < res.x){
       addObj(res, sdBox(q, vec3(1.8, 0.12, 1.7)), float(BD_DRYWALL));
-      vec3 t = p - vec3(4.15, -2.21, 1.55);
-      addObj(res, sdBox(t, vec3(0.50, 0.025, 0.29)), float(BD_BLACK));
-      addObj(res, sdBox(t - vec3(0, 0.024, 0), vec3(0.47, 0.004, 0.265)), float(BD_TV));
+      vec3 t = p - vec3(3.75, -2.21, 1.45);
+      addObj(res, sdBox(t, vec3(0.42, 0.025, 0.25)), float(BD_BLACK));
+      addObj(res, sdBox(t - vec3(0, 0.024, 0), vec3(0.40, 0.004, 0.23)), float(BD_TV));
     }
   }
 }
@@ -350,13 +352,16 @@ void backdrop_floor(vec3 p, inout vec2 res){
   if(p.z > res.x) return;
   addObj(res, p.z, float(BD_FLOOR));       // tiles / hex share the slab; zone picked in the material
   // round carpet, 1 cm
-  vec2 cq = p.xy - vec2(0.8, -5.7);
-  float carpet = opExtrude(length(cq) - 2.85, p.z - 0.004, 0.006);
+  vec2 cq = p.xy - vec2(0.6, -5.7);
+  float carpet = opExtrude(length(cq) - 3.5, p.z - 0.004, 0.006);
   addObj(res, carpet, float(BD_CARPET));
 }
 
 // ---------------- entry points ----------------
 void map_backdrop(vec3 p, inout vec2 res){
+#ifdef SDF_NO_ROOM
+  return;                                // library use: functions only, no SFO lounge (S18)
+#endif
   float reg = backdrop_region(p);
   if(reg > res.x) return;                   // inside the work room: one plane test and out
   vec2 r = vec2(1e9, 0.0);
@@ -370,8 +375,8 @@ void map_backdrop(vec3 p, inout vec2 res){
 }
 
 bool backdrop_hexZone(vec2 xy){
-    // wedge in front of the door: threshold y = 0 up to x = 1.0, diagonal edge (1.0, 0) -> (0, -1.1)
-  return xy.y < 0.0 && xy.y > -1.9 && xy.x > -0.9 && xy.y > -1.1*(1.0 - xy.x);
+    // wedge in front of the door: threshold y = 0 up to x = 1.0, diagonal edge (1.0, 0) -> (-0.25, -0.83) (IMG_4963, S13 camera)
+  return xy.y < 0.0 && xy.y > -1.4 && xy.x > -0.9 && xy.y > -0.66*(1.0 - xy.x);
 }
 
 vec3 backdrop_clothColor(float h){
@@ -476,7 +481,7 @@ bool mat_backdrop(int id, vec3 p, inout Mat m){
   // people: colours from the cell they stand in (same grid as the map)
   ivec2 ci = clamp(ivec2(floor((p.xy - BD_GRID_O)/BD_GRID_S)), ivec2(0), BD_GRID_N - 1);
   float hp = ihash2(ci + ivec2(43, 7)), hq = ihash2(ci + ivec2(3, 61));
-  if(p.z > 1.0 && p.y < -6.2 && p.x > 3.3) hp = fract(hp + floor(p.x*2.0)*0.37); // bar pairs differ
+  if(p.z > 1.0 && p.y < -10.5 && p.x > 5.5) hp = fract(hp + floor(p.x*2.0)*0.37); // bar pairs differ
   if(id == BD_SKIN){
     vec3 tones[5] = vec3[5](srgbHex(0xe7c3a3), srgbHex(0xc99a74), srgbHex(0xa8724c), srgbHex(0x7a4e33), srgbHex(0x5a3a28));
     m.albedo = tones[int(hq*4.999)]; m.rough = 0.55; m.spec = 0.03; return true;

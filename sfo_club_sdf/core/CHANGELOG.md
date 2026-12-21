@@ -86,3 +86,43 @@ Result: scenes/room.json with all modules renders again (preview 360x480 in ~55 
   (S1 v1 keeps all of this: buildShader(scene,{preview}), engine.setProgram, include camera precedence. v1 goes further:
   the path tracer has exactly two map() sites, one march() per loop iteration for camera/bounce/shadow/exit segments
   plus the calcNormal loop.)
+
+## v1.0.1 (S1, 23:10)
+- a-trous denoiser: the centre tap always has weight 1 and a pixel with zero total weight keeps its value (zero-normal AOVs on through-glass paths turned blocks of the image black; reported by S10).
+
+## 2026-12-20 23:30 (S15 scene performance: assemble.mjs only; output bit-identical)
+- Forward declarations for every map_/mat_ function: module order in a scene no longer matters.
+- getMaterial() is one shared dispatch (2-pass loop). `matUse(id, p); return true;` hands a point to another
+  material id; assemble rewrites `mat_other(ID, P, m); return true;` (arch's slats -> woods) into it, so no material
+  is inlined twice. Compile ~10-25 % faster on the room, HDR bit-identical on IMG_4964/4965.
+- `buildCore(scene, opts)` (shader without tracer, for tools), `// @bounds` lines + `scenes/bounds.json`
+  (tools/bounds.mjs) with opt-in `"dispatch": true`, `SDF_SHADER_PATCH=patch.json` for perf experiments.
+- Finding: with all module materials in the path-trace program SwiftShader generates ~4x slower code (2.2 vs 8.8 s/spp
+  at 160 px with getMaterial stubbed, same map() call counts). Fix proposed: separate march and shade programs
+  (wavefront). Details: contrib/s15-perf/NOTES.md.
+
+## S15 split tracer (2026-12-20, behind a flag, default unchanged)
+- New `core/pt_wave.glsl`: march and shade run as separate programs (init / march / shade / accumulate passes, path
+  state in 8 RGBA32UI textures). Opt in with `SDF_WAVE=1`, scene `"wavefront": true` or `buildShader(s,{wave:true})`.
+  ~4.3x faster per sample on the room (IMG_4964 160 px: 9.65 -> 2.19 s/spp), single-process compile 45 -> 33 s.
+  Matches the old tracer far below noise (contrib/s15-perf/NOTES.md, "Split tracer").
+- pt.glsl: its outputs and integrator/main are wrapped in `#ifndef SDF_WAVE_PASS` (no change to the default build).
+- engine.js: uniforms set by `_uniforms()`; `pass()` runs `wavePass()` when the shader has `#define SDF_WAVE`.
+- assemble.mjs: `waveOn(scene,opts)`, `buildShader` appends pt_wave.glsl when on (never for preview).
+
+## S15: split tracer is the default (2026-12-20 23:59)
+- `waveOn()` now defaults to true: path-traced renders (render.mjs, tools) use core/pt_wave.glsl. Signed off by S1 and
+  the integrator after extra checks on IMG_4963 (door open: thin/frosted glass, lounge through glass), IMG_4967 and
+  IMG_4972 (moss/ferns, difTrans), all below noise. Old tracer: `SDF_WAVE=0`, scene `"wavefront": false`, or
+  `buildShader(s,{wave:false})`. Expect QA timings ~4x lower and a slightly different noise pattern (not a regression).
+- Anyone editing radiance() in pt.glsl: mirror the change in pt_wave.glsl's shade pass (the viewer still uses pt.glsl).
+- 00:02 integrator: build_html camera down vector no longer negated (image flipped after first drag; reported by S12).
+
+## S15 follow-ups (2026-12-21 00:10)
+- Preview and debug modes (`--mode 1..5`, viewer preview) display with neutral white balance, no physical-camera
+  exposure (scene/photoLook/ev100) and no vignette: they are lit by the unitless preview key light, so the rig's
+  camera kelvin turned them blue and +3.1 stops blew them out. The interactive exposure knob still applies. The
+  old workaround `--mode 1 --exposure -1.5` is no longer needed (and is now ignored in preview). engine.js display().
+- bake/shaders.mjs asks for `buildShader(scene,{wave:false})` (it splices core/pt.glsl). Any tool that needs the
+  classic pt.glsl ending should do the same. Short bake of room.json checked (256 probes, 74 s).
+- core/build_html.mjs: the viewer's path-trace program stays the single-shader tracer (`{wave:false}`).

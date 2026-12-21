@@ -1,0 +1,5 @@
+compiled in 4 process(es) 51.1s
+spp 12/16  184.0s
+rendered 16 spp in 134.0s  (33.51 s per spp per process, 14.3k samples/s)
+denoised (oidn) in 0.1s
+wrote /home/claude/sfo_sdf/renders/qa_r1/raw/IMG_4963_pt.png 300x400 in 185.9s

@@ -1,0 +1,240 @@
+{
+ "scene": "scenes/room.json",
+ "w": 240,
+ "plain": true,
+ "when": "2026-12-20T22:27:15.176Z",
+ "cams": {
+  "IMG_4964": {
+   "compile_ms": 56807,
+   "preview_ms": 4597,
+   "prof_compile_ms": 10618,
+   "steps_pass_ms": 625,
+   "steps": {
+    "mean": 19.5,
+    "p50": 16,
+    "p90": 33,
+    "p99": 77,
+    "max": 154,
+    "capped": 0
+   },
+   "shadowSteps": {
+    "mean": 28.1,
+    "p90": 56,
+    "max": 256
+   },
+   "stepsByIdRange": {
+    "100": {
+     "pixels": 35491,
+     "meanSteps": 20.5
+    },
+    "200": {
+     "pixels": 11644,
+     "meanSteps": 15.3
+    },
+    "400": {
+     "pixels": 21795,
+     "meanSteps": 20.9
+    },
+    "500": {
+     "pixels": 2724,
+     "meanSteps": 18
+    },
+    "600": {
+     "pixels": 3833,
+     "meanSteps": 15.4
+    },
+    "700": {
+     "pixels": 279,
+     "meanSteps": 24.7
+    },
+    "900": {
+     "pixels": 10,
+     "meanSteps": 27.2
+    },
+    "1000": {
+     "pixels": 1024,
+     "meanSteps": 20.7
+    }
+   },
+   "micro": {
+    "__shell__": {
+     "compile_ms": 156,
+     "ms": 143,
+     "ns_per_call": 58
+    },
+    "woods": {
+     "compile_ms": 152,
+     "ms": 145,
+     "ns_per_call": 59.2,
+     "ns_net": 1.2
+    },
+    "room_blockout": {
+     "compile_ms": 247,
+     "ms": 277,
+     "ns_per_call": 112.6,
+     "ns_net": 54.6
+    },
+    "arch": {
+     "compile_ms": 340,
+     "ms": 144,
+     "ns_per_call": 58.7,
+     "ns_net": 0.7
+    },
+    "stone": {
+     "compile_ms": 732,
+     "ms": 148,
+     "ns_per_call": 60.2,
+     "ns_net": 2.2
+    },
+    "lattice": {
+     "compile_ms": 412,
+     "ms": 156,
+     "ns_per_call": 63.5,
+     "ns_net": 5.5
+    },
+    "chair": {
+     "compile_ms": 363,
+     "ms": 156,
+     "ns_per_call": 63.3,
+     "ns_net": 5.3
+    },
+    "furniture": {
+     "compile_ms": 275,
+     "ms": 140,
+     "ns_per_call": 56.9,
+     "ns_net": -1.1
+    },
+    "fixtures": {
+     "compile_ms": 322,
+     "ms": 144,
+     "ns_per_call": 58.6,
+     "ns_net": 0.6
+    },
+    "decor": {
+     "compile_ms": 622,
+     "ms": 168,
+     "ns_per_call": 68.3,
+     "ns_net": 10.3
+    },
+    "backdrop": {
+     "compile_ms": 476,
+     "ms": 148,
+     "ns_per_call": 60.1,
+     "ns_net": 2.1
+    },
+    "lighting": {
+     "compile_ms": 209,
+     "ms": 180,
+     "ns_per_call": 73.2,
+     "ns_net": 15.2
+    }
+   },
+   "compileSplit": {
+    "__base__": {
+     "geom": 359
+    },
+    "woods": {
+     "geom": 351,
+     "mat": 4964
+    },
+    "room_blockout": {
+     "geom": 367,
+     "mat": 627
+    },
+    "arch": {
+     "geom": 1114,
+     "mat": 4666
+    },
+    "stone": {
+     "geom": 2400,
+     "mat": 867
+    },
+    "lattice": {
+     "geom": 1161,
+     "mat": 663
+    },
+    "chair": {
+     "geom": 1469,
+     "mat": 755
+    },
+    "furniture": {
+     "geom": 977,
+     "mat": 776
+    },
+    "fixtures": {
+     "geom": 1138,
+     "mat": 1299
+    },
+    "decor": {
+     "geom": 1687,
+     "mat": 687
+    },
+    "backdrop": {
+     "geom": 1164,
+     "mat": 774
+    },
+    "lighting": {
+     "geom": 547,
+     "mat": 310
+    }
+   }
+  }
+ },
+ "modules": [
+  {
+   "name": "woods",
+   "kb": 21.2,
+   "bounds": null
+  },
+  {
+   "name": "room_blockout",
+   "kb": 4.6,
+   "bounds": null
+  },
+  {
+   "name": "arch",
+   "kb": 17.7,
+   "bounds": null
+  },
+  {
+   "name": "stone",
+   "kb": 13.6,
+   "bounds": null
+  },
+  {
+   "name": "lattice",
+   "kb": 16,
+   "bounds": null
+  },
+  {
+   "name": "chair",
+   "kb": 16.1,
+   "bounds": null
+  },
+  {
+   "name": "furniture",
+   "kb": 16.4,
+   "bounds": null
+  },
+  {
+   "name": "fixtures",
+   "kb": 33.6,
+   "bounds": null
+  },
+  {
+   "name": "decor",
+   "kb": 26.9,
+   "bounds": null
+  },
+  {
+   "name": "backdrop",
+   "kb": 25.5,
+   "bounds": null
+  },
+  {
+   "name": "lighting",
+   "kb": 6,
+   "bounds": null
+  }
+ ]
+}

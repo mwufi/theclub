@@ -9,12 +9,14 @@ def look(pos, tgt, f_mm=24.0, aspect=4/3, portrait=False):
             "portrait":portrait,"aspect":aspect,"lookat":list(tgt)}
 cams={
  "s9_shelves": look((4.80,5.35,2.05),(6.1,6.0,2.10),30),
- "s9_top":     look((5.30,5.82,2.52),(6.08,6.02,2.45),35),
- "s9_low":     look((5.35,5.85,2.00),(6.08,5.95,1.92),35),
- "s9_fern":    look((5.60,5.70,2.62),(6.05,5.84,2.52),50),
- "s9_desk":    look((0.95,5.55,1.10),(1.15,6.25,0.80),35),
- "s9_bags":    look((1.25,3.85,0.95),(2.15,4.95,0.30),30),
+ "s9_top":     look((5.05,5.55,2.62),(6.08,5.90,2.55),35),
+ "s9_low":     look((5.10,5.55,2.10),(6.08,5.95,1.97),35),
+ "s9_fern":    look((5.45,5.55,2.70),(6.05,5.68,2.62),50),
+ "s9_desk":    look((1.80,5.50,1.12),(2.20,6.25,0.80),35),
+ "s9_bags":    look((2.05,4.25,0.95),(2.82,5.36,0.32),32),
 }
+import os
+cams["s9_4972"]=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),"cam_4972.json")))
 scene={"title":"S9 decor test","include":["../../scenes/room.json"],
        "cameras":cams}
 json.dump(scene,open(sys.argv[1],'w'),indent=1)

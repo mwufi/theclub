@@ -73,3 +73,7 @@ at about the same speed with the woods ids as with the core ids (~1 s/spp at 400
 - **S2:** slats with `WOODS_SLAT_ID(slatIndex)`; floor with W_LVP_FLOOR / W_CARPET_GREY at z = 0 (plank layout is
   in the material, so no plank geometry is needed).
 - **S4:** members with `WOODS_TEAK_ID(WOODS_TEAK_ANGLE(memberAngle))`.
+
+## Changed by S18 (library, 2026-12-20 22:40, with the integrator's go-ahead)
+- Header signatures corrected: woods_oakSlat(q, tx, ty, slatIndex, m), woods_lvp/woods_carpet/woods_felt(vec3 p, m). No code change.
+Room check: scenes/room.json previews at IMG_4964 and IMG_4973 before/after differ by at most 1/255 in a few pixels (contrib/s18-library/room_check/).

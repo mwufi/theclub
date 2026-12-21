@@ -17,10 +17,15 @@
 //
 // Reusable:
 //   float lattice_member2(vec2 q, vec4 ln, vec3 ca, vec3 cb, float w)  2D member sdf
-//   float lattice_tri(vec2 q, vec2 a, vec2 b, vec2 c, float w)         2D triangle frame
+//   float lattice_sdTri(vec2 q, vec2 a, vec2 b, vec2 c)                exact 2D triangle sdf (<0 inside)
+//   float lattice_tri(vec2 q, vec2 a, vec2 b, vec2 c, float w)         2D triangle frame (members on a-b-c)
+//   float lattice_triCell(vec2 q, vec2 a, vec2 b, vec2 c, float w[, float tuck])  the cell inside that frame
 //   float lattice_extrude(float d2, float x, float front, float back, float ease)
 //   float moss_panel(vec3 l, float seed)   l.x = height above the moss mat, l.yz in-plane
 //   void  moss_shade(vec3 l, float seed, inout Mat m)
+//   void  lattice_shade(vec2 q2, vec2 dir, [float depth,] float seed, [float seam,] inout Mat m)  teak veneer
+//   ids 300/301 look up the SFO layout: other scenes use their own ids and call lattice_shade / moss_shade.
+//   #define SDF_NO_ROOM switches the room placement (map_lattice) off.
 // ============================================================================
 #define LATTICE_WOOD   300
 #define LATTICE_MOSS   301
@@ -63,6 +68,9 @@ float lattice_sdTri(vec2 p, vec2 p0, vec2 p1, vec2 p2){ // iq exact triangle
 }
 // a closed triangle frame of members of width w whose centre lines are a-b-c
 float lattice_tri(vec2 q, vec2 a, vec2 b, vec2 c, float w){ return abs(lattice_sdTri(q,a,b,c)) - 0.5*w; }
+// the open cell inside such a frame, inset to the member edges and tucked `tuck` under them (moss/backer)
+float lattice_triCell(vec2 q, vec2 a, vec2 b, vec2 c, float w, float tuck){ return lattice_sdTri(q,a,b,c) + 0.5*w - tuck; }
+float lattice_triCell(vec2 q, vec2 a, vec2 b, vec2 c, float w){ return lattice_triCell(q,a,b,c,w,0.006); }
 // extrude a 2D section between back and front with eased edges
 float lattice_extrude(float d2, float x, float front, float back, float ease){
   vec2 e = vec2(d2, abs(x-0.5*(front+back)) - 0.5*(front-back)) + ease;
@@ -134,11 +142,11 @@ void moss_shade(vec3 l, float seed, inout Mat m){
   float t=clamp((l.x-0.004)/0.032,0.0,1.0);                // crevice 0 .. tip 1
   float dye=vnoise(vec3(l.yz*9.0,seed));                 // dye-batch / species patches
   float fine=vnoise(vec3(l.yz*140.0,l.x*140.0));
-  vec3 deep=srgbHex(0x07120a);
-  vec3 mid =mix(srgbHex(0x16301a),srgbHex(0x1b3417),dye);
-  vec3 tip =mix(srgbHex(0x2b4d22),srgbHex(0x3c5a25),smoothstep(0.55,0.85,dye));
+  vec3 deep=srgbHex(0x040b06);
+  vec3 mid =mix(srgbHex(0x10261a),srgbHex(0x152c16),dye);
+  vec3 tip =mix(srgbHex(0x22421f),srgbHex(0x33522a),smoothstep(0.55,0.85,dye));
   vec3 c=mix(deep,mid,smoothstep(0.0,0.45,t));
-  c=mix(c,tip,smoothstep(0.45,1.0,t)*(0.55+0.45*fine));
+  c=mix(c,tip,smoothstep(0.5,1.0,t)*(0.45+0.55*fine));
   float fib=step(0.992,hash31(floor(l*900.0)))*smoothstep(0.003,0.001,gFoot);   // sparse pale fibres
   c=mix(c,srgbHex(0x9aa77a),fib*0.6);
   m.albedo=c; m.rough=0.92; m.spec=0.02;
@@ -155,8 +163,39 @@ float lattice_moss_cell(vec2 q, uint mask, out float cell){
   }
   return best;
 }
+// ---------------------------------------------------------------- teak veneer (reusable)
+// q2: point in the member's plane relative to a point on its centre line; dir: unit direction along the member
+// (the grain); depth: coordinate normal to the panel (keeps the grain continuous over the side faces);
+// seed: per-member; seam: distance to a joint line (1e9 if none). Fills albedo/rough/spec and bends m.n.
+// The bump is applied in the panel's own frame: pass the panel normal axis as the world axis that `depth` runs on
+// via lattice_shadeAxis (defaults to world x, the SFO wall).
+vec3 lattice_shadeAxis = vec3(1.0,0.0,0.0);
+void lattice_shade(vec2 q2, vec2 dir, float depth, float seed, float seam, inout Mat m){
+  vec2 nrm=vec2(-dir.y,dir.x);
+  float u=dot(q2,dir), v=dot(q2,nrm), w=depth;
+  float leaf=floor(u/1.1+hash11(seed));                    // veneer leaves ~1.1 m long
+  float tone=(0.93+0.14*hash11(seed+1.0))*(0.96+0.08*hash11(seed+leaf*3.7));
+  float streak=fbm(vec3(u*1.2,(v+w)*70.0,seed),4);         // straight grain: long streaks along the member
+  float fineG=vnoise(vec3(u*18.0,(v+w)*420.0,seed));
+  vec3 light=srgbHex(0xc58a55), dark=srgbHex(0x93582c);   // same picks as S5 woods_spec_teak()
+  vec3 c=mix(dark,light,smoothstep(0.25,0.75,streak)*0.75+0.25*fineG);
+  float pores=smoothstep(0.78,0.86,vnoise(vec3(u*60.0,(v+w)*1600.0,seed)))*smoothstep(0.002,0.0006,gFoot);
+  c*=tone*(1.0-0.25*pores);
+  c*=mix(0.35,1.0,smoothstep(0.0,LATTICE_GROOVE+0.0006+gFoot,seam));   // joint line (also at distance)
+  m.albedo=c; m.rough=0.36+0.08*streak; m.spec=0.045;
+  float e=0.0015, h1=vnoise(vec3(u*18.0,(v+w+e)*420.0,seed));
+  // across-grain direction in world space: the panel plane is spanned by the two axes other than lattice_shadeAxis
+  vec3 ax=lattice_shadeAxis, t1=abs(ax.x)>0.9?vec3(0,1,0):normalize(cross(vec3(0,0,1),ax)), t2=cross(ax,t1); // x-wall: (y,z)
+  vec3 across=t1*nrm.x+t2*nrm.y;
+  m.n=perturbN(m.n, across*(h1-fineG)/e*0.0004*smoothstep(0.003,0.001,gFoot));
+}
+void lattice_shade(vec2 q2, vec2 dir, float seed, inout Mat m){ lattice_shade(q2, dir, 0.0, seed, 1e9, m); }
+
 // ---------------------------------------------------------------- map / mat
 void map_lattice(vec3 p, inout vec2 res){
+#ifdef SDF_NO_ROOM
+  return;
+#endif
   float hw=0.5*LATTICE_W+0.004;
   vec3 bmin=vec3(LATTICE_BACK, LATTICE_EXT.x-hw, LATTICE_EXT.z-hw), bmax=vec3(LATTICE_FRONT, LATTICE_EXT.y+hw, LATTICE_EXT.w+hw);
   if(sdBox(p-0.5*(bmin+bmax), 0.5*(bmax-bmin)) > res.x) return;
@@ -180,29 +219,10 @@ void map_lattice(vec3 p, inout vec2 res){
 
 bool mat_lattice(int id, vec3 p, inout Mat m){
   if(id==LATTICE_WOOD){
-    vec2 q=p.yz; float dU, seam; int i;
-    lattice_fields(q, dU, seam, i);
+    float dU, seam; int i;
+    lattice_fields(p.yz, dU, seam, i);
     vec4 ln=LATTICE_LN[i];
-    vec2 t=vec2(ln.y,-ln.x);                               // along the member
-    float u=dot(q,t), v=dot(ln.xy,q)-ln.z, w=p.x;
-    float sd=float(i)*7.31;
-    float leaf=floor(u/1.1+hash11(sd));                    // veneer leaves ~1.1 m long
-    float tone=(0.93+0.14*hash11(sd+1.0))*(0.96+0.08*hash11(sd+leaf*3.7));
-    // straight grain: long streaks along u, cathedral hints across
-    vec3 gq=vec3(u*1.2, (v+w)*70.0, sd);
-    float streak=fbm(gq,4);
-    float fineG=vnoise(vec3(u*18.0,(v+w)*420.0,sd));
-    vec3 light=srgbHex(0xc58a55), dark=srgbHex(0x93582c);   // same picks as S5 woods_spec_teak()
-    vec3 c=mix(dark,light,smoothstep(0.25,0.75,streak)*0.75+0.25*fineG);
-    float pores=smoothstep(0.78,0.86,vnoise(vec3(u*60.0,(v+w)*1600.0,sd)))*smoothstep(0.002,0.0006,gFoot);
-    c*=tone*(1.0-0.25*pores);
-    c*=mix(0.35,1.0,smoothstep(0.0,LATTICE_GROOVE+0.0006+gFoot,seam));   // joint line (also at distance)
-    m.albedo=c; m.rough=0.36+0.08*streak; m.spec=0.045;
-    // faint grain relief across the member
-    float e=0.0015, h0=fineG;
-    float h1=vnoise(vec3((u)*18.0,(v+w+e)*420.0,sd));
-    vec3 across=vec3(0.0,ln.x,ln.y);
-    m.n=perturbN(m.n, across*(h1-h0)/e*0.0004*smoothstep(0.003,0.001,gFoot));
+    lattice_shade(p.yz-ln.xy*ln.z, vec2(ln.y,-ln.x), p.x, float(i)*7.31, seam, m);
     return true;
   }
   if(id==LATTICE_MOSS){

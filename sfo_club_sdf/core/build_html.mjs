@@ -5,7 +5,7 @@
 import fs from 'node:fs'; import path from 'node:path';
 import { loadScene, buildShader, ROOT } from './assemble.mjs';
 const [scenePath,outPath='out/sfo_sdf.html']=process.argv.slice(2);
-const scene=loadScene(scenePath); const fragPV=buildShader(scene,{preview:true}); const fragPT=buildShader(scene);
+const scene=loadScene(scenePath); const fragPV=buildShader(scene,{preview:true}); const fragPT=buildShader(scene,{wave:false}); // viewer: single-shader tracer (S15 split tracer is for offline renders)
 const cams=Object.assign(JSON.parse(fs.readFileSync(path.join(ROOT,'core/cams.json'),'utf8')), scene.cameras||{}); for(const k in cams) cams[k].name=k;
 const engine=fs.readFileSync(path.join(ROOT,'core/engine.js'),'utf8');
 const html=`<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>${scene.title||'SFO Club — SDF'}</title>
@@ -23,7 +23,7 @@ const names=Object.keys(CAMS); let cam=JSON.parse(JSON.stringify(CAMS[names.incl
 function toYP(R){ const f=[R[0][2],R[1][2],R[2][2]]; return [Math.atan2(f[1],f[0]), Math.asin(f[2])]; }
 let [yaw,pitch]=toYP(cam.R_cv2world); let pos=[...cam.pos];
 function apply(){ const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
-  const f=[cy*cp,sy*cp,sp], r=[sy,-cy,0], d=[f[1]*r[2]-f[2]*r[1], f[2]*r[0]-f[0]*r[2], f[0]*r[1]-f[1]*r[0]].map(x=>-x);
+  const f=[cy*cp,sy*cp,sp], r=[sy,-cy,0], d=[f[1]*r[2]-f[2]*r[1], f[2]*r[0]-f[0]*r[2], f[0]*r[1]-f[1]*r[0]];
   cam.pos=pos; cam.R_cv2world=[[r[0],d[0],f[0]],[r[1],d[1],f[1]],[r[2],d[2],f[2]]]; SDF.setCamera(cam); still=0; }
 let still=0, keys={}, pt=false;
 addEventListener('resize',()=>{ const [w,h]=size(); SDF.resize(w,h); apply(); });

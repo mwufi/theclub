@@ -1,0 +1,6 @@
+[
+ [
+  "float woods_figure(vec3 q, WoodSpec w, float seed, out float h){",
+  "float woods_figure(vec3 q, WoodSpec w, float seed, out float h){ h=0.0; return 0.4+0.2*fract(q.y*50.0); }\nfloat woods_figure_orig(vec3 q, WoodSpec w, float seed, out float h){"
+ ]
+]

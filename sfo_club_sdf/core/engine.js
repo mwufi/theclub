@@ -147,9 +147,8 @@ const SDF={
       if(k==='pt'&&isPV) f=f.replace(/#define SDF_PREVIEW\n/,'');
       this.progs[k]=program(this.gl,VS,f); } this.pt=this.progs[k]; return this.progs[k]; },
   setProgram(fragSrc){ this.frag=fragSrc; this.progs={}; this.reset(); }, // compat (integrator 22:15)
-  pass(tile=0){ const gl=this.gl, p=this.program(); const src=this.tex[this.cur], dst=this.tex[1-this.cur];
-    gl.useProgram(p); gl.bindFramebuffer(gl.FRAMEBUFFER,dst.fb); gl.viewport(0,0,this.W,this.H);
-    const u=n=>gl.getUniformLocation(p,n);
+  // uniforms shared by the one-shader tracer and the split (wavefront) passes
+  _uniforms(p, src){ const gl=this.gl; const u=n=>gl.getUniformLocation(p,n);
     ['uAccum','uAux1','uAux2'].forEach((n,i)=>{ gl.activeTexture(gl.TEXTURE0+i); gl.bindTexture(gl.TEXTURE_2D,src.ts[i]); gl.uniform1i(u(n),i); });
     gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D,this.profTex); gl.uniform1i(u('uProf'),3);
     gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D,this.dfgTex); gl.uniform1i(u('uDFG'),4);
@@ -160,18 +159,69 @@ const SDF={
     gl.uniform1f(u('uClampInd'),this.clampIndirect/(this.cs.mult*Math.pow(2,this.exposure)));
     gl.uniform1f(u('uOmega'),this.omega); gl.uniform1i(u('uNumShadowIds'),this.shadowIds.length); if(this.shadowIds.length) gl.uniform1iv(u('uShadowIds[0]'),this.shadowIds); gl.uniform1f(u('uShadowT'),this.shadowT); gl.uniform1i(u('uEmisGI'),this.emissiveGI);
     gl.uniform3fv(u('uEnv'),this.env); gl.uniform1i(u('uNumLights'),this.lights.count); gl.uniform4fv(u('uL[0]'),this.lights.data);
+    return u; },
+  pass(tile=0){ if(this.mode===0 && this.isWave()) return this.wavePass();
+    const gl=this.gl, p=this.program(); const src=this.tex[this.cur], dst=this.tex[1-this.cur];
+    gl.useProgram(p); gl.bindFramebuffer(gl.FRAMEBUFFER,dst.fb); gl.viewport(0,0,this.W,this.H);
+    this._uniforms(p, src);
     if(tile>0 && tile<1e8){ gl.enable(gl.SCISSOR_TEST);
       for(let y=0;y<this.H;y+=tile) for(let x=0;x<this.W;x+=tile){ gl.scissor(x,y,tile,tile); gl.drawArrays(gl.TRIANGLES,0,3); gl.finish(); }
       gl.disable(gl.SCISSOR_TEST);
     } else gl.drawArrays(gl.TRIANGLES,0,3);
     this.cur=1-this.cur; this.frame++; this.samples+=this.spp; },
+  // ---- split ("wavefront") path tracer, core/pt_wave.glsl (S15): assemble emits "#define SDF_WAVE 1" for it ----
+  // init -> (march, shade) x up to 64 -> accumulate, per sample.  Four programs, each compiled on first use.
+  isWave(){ return /#define SDF_WAVE\b/.test(this.frag); },
+  waveProg(k){ const key='wave'+k; if(!this.progs[key]){ let f=this.frag.replace(/#define SDF_PREVIEW\n/,'');
+      f=f.replace('precision highp int;\n','precision highp int;\n#define SDF_WAVE_PASS '+k+'\n'); this.progs[key]=program(this.gl,VS,f); }
+    return this.progs[key]; },
+  waveTargets(){ const gl=this.gl; if(this.wv && this.wv.W===this.W && this.wv.H===this.H) return this.wv;
+    const mk=(fmt)=>{ const t=gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D,t); gl.texStorage2D(gl.TEXTURE_2D,1,fmt,this.W,this.H);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST); return t; };
+    const fbo=(ts)=>{ const fb=gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER,fb);
+      ts.forEach((t,i)=>gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0+i,gl.TEXTURE_2D,t,0));
+      gl.drawBuffers(ts.map((_,i)=>gl.COLOR_ATTACHMENT0+i)); return fb; };
+    const st=[0,1].map(()=>{ const ts=[...Array(8)].map(()=>mk(gl.RGBA32UI)); return {ts, fb:fbo(ts)}; });
+    const hts=[0,1].map(()=>mk(gl.RGBA32F));
+    this.wv={W:this.W,H:this.H,st,hit:{ts:hts,fb:fbo(hts)},buf:new Uint32Array(this.W*this.H*4)}; return this.wv; },
+  wavePass(){ const gl=this.gl, wv=this.waveTargets(); const P=[1,2,3,4].map(k=>this.waveProg(k));
+    const bindState=(p,u,S)=>{ S.ts.forEach((t,i)=>{ gl.activeTexture(gl.TEXTURE5+i); gl.bindTexture(gl.TEXTURE_2D,t); gl.uniform1i(u('uS'+i),5+i); });
+      wv.hit.ts.forEach((t,i)=>{ gl.activeTexture(gl.TEXTURE13+i); gl.bindTexture(gl.TEXTURE_2D,t); gl.uniform1i(u('uH'+i),13+i); }); };
+    const use=(k,fb,S)=>{ const p=P[k-1]; gl.useProgram(p); gl.bindFramebuffer(gl.FRAMEBUFFER,fb); gl.viewport(0,0,this.W,this.H);
+      const u=this._uniforms(p,this.tex[this.cur]); if(S) bindState(p,u,S); return u; };
+    const maxIt=this.waveMaxIt??64;
+    for(let s=0;s<this.spp;s++){
+      let cs=0;
+      // the state textures are never sampled while they are the render target: unbind them first
+      const unbind=()=>{ for(let i=5;i<15;i++){ gl.activeTexture(gl.TEXTURE0+i); gl.bindTexture(gl.TEXTURE_2D,null); } };
+      unbind(); let u=use(1,wv.st[0].fb,null); gl.uniform1i(u('uWaveSample'),s); gl.drawArrays(gl.TRIANGLES,0,3);
+      for(let it=0;it<maxIt;it++){
+        unbind(); u=use(2,wv.hit.fb,wv.st[cs]); gl.uniform1i(u('uWaveSample'),s);
+        for(let i=13;i<15;i++){ gl.activeTexture(gl.TEXTURE0+i); gl.bindTexture(gl.TEXTURE_2D,null); }   // hit textures are this pass's targets
+        gl.drawArrays(gl.TRIANGLES,0,3);
+        unbind(); u=use(3,wv.st[1-cs].fb,wv.st[cs]); gl.uniform1i(u('uWaveSample'),s); gl.drawArrays(gl.TRIANGLES,0,3);
+        cs=1-cs;
+        if(it>=5 && (it&3)===1){ // all paths finished?  (flag bit 20 of the packed ints, state word S4.w)
+          gl.bindFramebuffer(gl.FRAMEBUFFER,wv.st[cs].fb); gl.readBuffer(gl.COLOR_ATTACHMENT4);
+          gl.readPixels(0,0,this.W,this.H,gl.RGBA_INTEGER,gl.UNSIGNED_INT,wv.buf); gl.readBuffer(gl.COLOR_ATTACHMENT0);
+          const sc=gl.isEnabled(gl.SCISSOR_TEST)?gl.getParameter(gl.SCISSOR_BOX):[0,0,this.W,this.H];
+          let all=true; for(let y=sc[1];y<sc[1]+sc[3]&&all;y++) for(let x=sc[0];x<sc[0]+sc[2];x++){ if(!(wv.buf[(y*this.W+x)*4+3]&(1<<20))){ all=false; break; } }
+          if(all) break; }
+      }
+      unbind(); u=use(4,this.tex[1-this.cur].fb,wv.st[cs]); gl.drawArrays(gl.TRIANGLES,0,3);
+      this.cur=1-this.cur;
+    }
+    this.frame++; this.samples+=this.spp; },
   warmup(){ const gl=this.gl; gl.enable(gl.SCISSOR_TEST); gl.scissor(0,0,1,1); const s=this.spp; this.spp=1; this.pass(1e9); gl.disable(gl.SCISSOR_TEST);
     gl.readPixels(0,0,1,1,gl.RGBA,gl.FLOAT,new Float32Array(4)); this.spp=s; this.reset(); }, // forces the (slow) shader compile
   display(){ const gl=this.gl, p=this.disp; gl.useProgram(p); gl.bindFramebuffer(gl.FRAMEBUFFER,null); gl.viewport(0,0,this.W,this.H);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D,this.tex[this.cur].t);
-    const u=n=>gl.getUniformLocation(p,n); gl.uniform1i(u('uAccum'),0); gl.uniform1f(u('uExposure'),this.cs.mult*Math.pow(2,this.exposure));
-    gl.uniformMatrix3fv(u('uWBM'),false,this.cs.wbm); gl.uniform1i(u('uLook'),this.look); gl.uniform2f(u('uRes'),this.W,this.H);
-    gl.uniform1f(u('uFpx'),this.cam?this.cam.f:1); gl.uniform1f(u('uVig'),this.cs.vignette);
+    // preview/debug modes are lit by a neutral unitless key light: no physical-camera exposure, white balance or vignette
+    // (those calibrate the path-traced lighting rig); only the interactive exposure knob applies.
+    const pv=this.mode!==0, I3=[1,0,0,0,1,0,0,0,1];
+    const u=n=>gl.getUniformLocation(p,n); gl.uniform1i(u('uAccum'),0); gl.uniform1f(u('uExposure'),(pv?1:this.cs.mult)*Math.pow(2,this.exposure));
+    gl.uniformMatrix3fv(u('uWBM'),false,pv?I3:this.cs.wbm); gl.uniform1i(u('uLook'),this.look); gl.uniform2f(u('uRes'),this.W,this.H);
+    gl.uniform1f(u('uFpx'),this.cam?this.cam.f:1); gl.uniform1f(u('uVig'),pv?0:this.cs.vignette);
     gl.drawArrays(gl.TRIANGLES,0,3); },
   readTex(i){ const gl=this.gl; gl.bindFramebuffer(gl.FRAMEBUFFER,this.tex[this.cur].fb); gl.readBuffer(gl.COLOR_ATTACHMENT0+i);
     const a=new Float32Array(this.W*this.H*4); gl.readPixels(0,0,this.W,this.H,gl.RGBA,gl.FLOAT,a); gl.readBuffer(gl.COLOR_ATTACHMENT0); return a; },

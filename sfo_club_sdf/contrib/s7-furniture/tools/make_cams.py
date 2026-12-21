@@ -17,7 +17,7 @@ cams={
  "s7_grommet":  look((2.62,5.85,0.98),(2.48,6.36,0.74)),
  "s7_deskrow":  look((2.4,3.9,1.5),(2.5,6.4,0.7)),
  "s7_flap":     look((5.0,5.25,0.75),(5.67,5.3,0.6)),
- "s7_waste":    look((2.9,1.1,1.45),(2.45,2.3,0.7)),
+ "s7_waste":    look((2.6,0.9,1.45),(2.0,2.1,0.6)),
 }
 here=os.path.dirname(os.path.abspath(__file__))
 json.dump({"title":"S7 furniture test","include":["../../scenes/room.json"],"cameras":cams},

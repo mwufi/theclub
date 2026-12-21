@@ -144,7 +144,8 @@ function denoiseAtrous(img,alb,nrm,dep,vari,W,H){
           const nd=nrm[i*3]*nrm[q*3]+nrm[i*3+1]*nrm[q*3+1]+nrm[i*3+2]*nrm[q*3+2]; const wn=Math.pow(Math.max(0,nd),64);
           const wz=Math.exp(-Math.abs(zi-dep[q])/(0.01*zi*st+1e-3));
           const lq=0.2126*c[q*3]+0.7152*c[q*3+1]+0.0722*c[q*3+2]; const wl=Math.exp(-Math.abs(li-lq)/sl);
-          const w=kw*wn*wz*wl; s0+=c[q*3]*w; s1+=c[q*3+1]*w; s2+=c[q*3+2]*w; ws+=w; vv+=w*w*v[q]; } }
+          const w= q===i ? kw : kw*wn*wz*wl; /* centre tap always counts (zero-normal AOVs through glass) */ s0+=c[q*3]*w; s1+=c[q*3+1]*w; s2+=c[q*3+2]*w; ws+=w; vv+=w*w*v[q]; } }
+      if(!(ws>1e-12)){ nc[i*3]=c[i*3]; nc[i*3+1]=c[i*3+1]; nc[i*3+2]=c[i*3+2]; nv[i]=v[i]; continue; }
       nc[i*3]=s0/ws; nc[i*3+1]=s1/ws; nc[i*3+2]=s2/ws; nv[i]=vv/(ws*ws); }
     c=nc; v=nv; }
   for(let i=0;i<N*3;i++) c[i]*=A[i];

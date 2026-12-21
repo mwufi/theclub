@@ -3,6 +3,9 @@
 // ----------------------------------------------------------------------------
 // Reusable:   float chair_sdf(vec3 pLocal, float seed, out float matId)
 //             float chair_sdf_pose(vec3 pLocal, float seed, float swivel, float tiltRad, out float matId)
+//             bool  chair_shadeLocal(int id, vec3 pWorld, vec3 qUpper, inout Mat m)   shading for a chair anywhere;
+//             vec3  chair_upperFrame(vec3 pLocal, float swivel, float tiltRad)       -> qUpper (S18)
+//             #define SDF_NO_ROOM in a scene to get the functions without the six SFO chairs
 // Chair-local frame (same as the Blender asset sfo_club/lib/chair.py): metres, Z up, origin on the floor
 // under the column, the chair FACES -Y.  Seat top 0.46 at front-centre, back roll top 0.93.
 // Parts: welted padded leather sling swept along a line-arc-line side profile (sag across the width,
@@ -238,6 +241,9 @@ vec4 chair_place(int i){ // x, y, rotation (chair -Y faces +Y world), swivel
 float chair_tilt(int i){ return i==2?0.07:0.015*float(i%3); }
 
 void map_chair(vec3 p, inout vec2 res){
+#ifdef SDF_NO_ROOM
+  return;                                // library use: functions only, no SFO placement (S18)
+#endif
   if(sdBox(p-vec3(2.5,5.55,0.5), vec3(2.45,0.6,0.5))>res.x) return;
   int z0=min(int(gFoot),0);              // opaque zero: keeps the compiler from unrolling 6 chair copies
   for(int i=z0;i<CHAIR_N;i++){
@@ -264,7 +270,15 @@ vec3 chair_upperLocal(vec3 p){
 float chair_leatherH(vec3 p){ // pebble grain height (m)
   vec3 v=voronoi3(p*900.0); return 0.00004*smoothstep(0.0,0.6,v.y-v.x) + 0.00002*vnoise(p*2500.0);
 }
-bool mat_chair(int id, vec3 p, inout Mat m){
+// Upper-frame point (the frame chair_upper() and the stitches use) of a point q in chair_sdf_pose's frame,
+// for a chair posed with (swivel, tiltRad).  Use it to shade a chair placed anywhere (S18).
+vec3 chair_upperFrame(vec3 q, float swivel, float tiltRad){
+  q=rotZ(q,-swivel); q-=CHAIR_PIVOT; float c=cos(tiltRad), s=sin(tiltRad);
+  return vec3(q.x, q.y*c-q.z*s, q.y*s+q.z*c)+CHAIR_PIVOT;
+}
+// Reusable shading: p = world point (grain, creases), qUpper = chair_upperFrame(...) of the same point
+// (only CHAIR_LEATHER uses it, for the welt stitches).  mat_chair() calls this with the SFO room chair.
+bool chair_shadeLocal(int id, vec3 p, vec3 qUpper, inout Mat m){
   if(id<500 || id>599) return false;
   if(id==CHAIR_LEATHER || id==CHAIR_HIDE){
     m.albedo=srgbHex(0x161515); m.rough=0.42; m.spec=0.045;
@@ -280,7 +294,7 @@ bool mat_chair(int id, vec3 p, inout Mat m){
       m.n=perturbN(m.n, g*lod);
     }
     if(id==CHAIR_LEATHER){
-      vec3 q=chair_upperLocal(p); vec4 pr=chair_prof(q.yz);
+      vec3 q=qUpper; vec4 pr=chair_prof(q.yz);
       float wd=chair_weltDist(pr.x);
       float st=smoothstep(0.0005,0.0002,abs(wd-0.0042));
       float dash=smoothstep(-0.2,0.4,sin(q.x*TAU/0.0042));
@@ -305,4 +319,8 @@ bool mat_chair(int id, vec3 p, inout Mat m){
   else if(id==CHAIR_TREAD){ m.albedo=srgbHex(0x101010); m.rough=0.65; m.spec=0.035; }
   else return false;
   return true;
+}
+bool mat_chair(int id, vec3 p, inout Mat m){
+  if(id<500 || id>599) return false;
+  return chair_shadeLocal(id, p, id==CHAIR_LEATHER ? chair_upperLocal(p) : p, m);
 }

@@ -1,0 +1,1 @@
+{"include": ["../../scenes/room.json"], "cameras": {"T4967": {"pos": [0.6335, 4.0543, 1.8498], "R_cv2world": [[0.541718, -0.337528, -0.769816], [0.835142, 0.112308, 0.538446], [-0.095284, -0.934592, 0.342723]], "f_px_long": 1787, "long_px": 2576, "portrait": false, "aspect": 1.3333, "note": "S16 fit on 4 lattice points, RMS 18.2 px (1200 px image)"}}}

@@ -56,7 +56,7 @@ bool mat_<name>(int id, vec3 p, inout Mat m)     // optional: fill m for the ids
 - **Material id ranges** (use only yours; core ids 1..99 are shared and read-only):
   100-199 architecture · 200-299 stone · 300-399 lattice+moss · 400-499 woods/floors/textiles ·
   500-599 chair · 600-699 furniture+fixtures · 700-799 plants+decor · 800-899 lounge backdrop+glass ·
-  900-999 lighting fixtures/emitters · 1000-1099 people/props/misc.
+  900-999 lighting fixtures/emitters · 1000-1099 people/props/misc · 1100-1199 library + demo scenes (S18).
 - A material is procedural: albedo/roughness/metal/spec/emit/trans/ior/thin + a bent normal via `perturbN()`.
   Colours are linear (`srgbHex(0xRRGGBB)`). No image files.
 - Reusable outside this room: expose parametric functions (`float sfo_chair(vec3 p, ...)`) and keep the

@@ -1,0 +1,34 @@
+spp 4/16  109.2s
+[page] [.WebGL-0x1abc0039c200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[page] [.WebGL-0x1abc0039c200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+spp 8/16  180.1s
+[page] [.WebGL-0x1abc0039c200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+file:///home/claude/sfo_sdf/node_modules/puppeteer-core/lib/puppeteer/common/CallbackRegistry.js:88
+            this._reject(callback, new TargetCloseError('Target closed'));
+                                   ^
+
+TargetCloseError: Protocol error (Runtime.callFunctionOn): Target closed
+    at CallbackRegistry.clear (file:///home/claude/sfo_sdf/node_modules/puppeteer-core/lib/puppeteer/common/CallbackRegistry.js:88:36)
+    at CdpCDPSession.onClosed (file:///home/claude/sfo_sdf/node_modules/puppeteer-core/lib/puppeteer/cdp/CdpSession.js:121:25)
+    at #onClose (file:///home/claude/sfo_sdf/node_modules/puppeteer-core/lib/puppeteer/cdp/Connection.js:223:21)
+    at WebSocket.<anonymous> (file:///home/claude/sfo_sdf/node_modules/puppeteer-core/lib/puppeteer/node/NodeWebSocketTransport.js:85:30)
+    at callListener (/home/claude/sfo_sdf/node_modules/ws/lib/event-target.js:290:14)
+    at WebSocket.onClose (/home/claude/sfo_sdf/node_modules/ws/lib/event-target.js:220:9)
+    at WebSocket.emit (node:events:519:28)
+    at WebSocket.emitClose (/home/claude/sfo_sdf/node_modules/ws/lib/websocket.js:300:10)
+    at Socket.socketOnClose (/home/claude/sfo_sdf/node_modules/ws/lib/websocket.js:1450:15)
+    at Socket.emit (node:events:519:28) {
+  cause: ProtocolError
+      at <instance_members_initializer> (file:///home/claude/sfo_sdf/node_modules/puppeteer-core/lib/puppeteer/common/CallbackRegistry.js:108:14)
+      at new Callback (file:///home/claude/sfo_sdf/node_modules/puppeteer-core/lib/puppeteer/common/CallbackRegistry.js:112:16)
+      at CallbackRegistry.create (file:///home/claude/sfo_sdf/node_modules/puppeteer-core/lib/puppeteer/common/CallbackRegistry.js:27:26)
+      at Connection._rawSend (file:///home/claude/sfo_sdf/node_modules/puppeteer-core/lib/puppeteer/cdp/Connection.js:131:26)
+      at CdpCDPSession.send (file:///home/claude/sfo_sdf/node_modules/puppeteer-core/lib/puppeteer/cdp/CdpSession.js:72:14)
+      at #evaluate (file:///home/claude/sfo_sdf/node_modules/puppeteer-core/lib/puppeteer/cdp/ExecutionContext.js:388:50)
+      at ExecutionContext.evaluate (file:///home/claude/sfo_sdf/node_modules/puppeteer-core/lib/puppeteer/cdp/ExecutionContext.js:302:36)
+      at IsolatedWorld.evaluate (file:///home/claude/sfo_sdf/node_modules/puppeteer-core/lib/puppeteer/cdp/IsolatedWorld.js:103:30)
+      at CdpFrame.evaluate (file:///home/claude/sfo_sdf/node_modules/puppeteer-core/lib/puppeteer/api/Frame.js:364:43)
+      at CdpFrame.<anonymous> (file:///home/claude/sfo_sdf/node_modules/puppeteer-core/lib/puppeteer/util/decorators.js:101:27)
+}
+
+Node.js v22.23.5

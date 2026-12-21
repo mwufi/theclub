@@ -11,17 +11,28 @@
 //   float arch_tbarGrid(xy, z, fieldZ, origin, pitch)              lay-in ceiling T-bar
 //   float arch_bench2(q, depth, u0, u1)                            plan shape of a round-ended bench
 //
+// Reuse notes: mat_arch calls mat_woods, so modules/woods.glsl must come before this file in a scene.
+// ARCH_SLAT (110) takes its per-slat tone from arch_slatSeed(), which is in THIS room's partition frame; on
+// slats elsewhere use mat id WOODS_SLAT_ID(int(cell)) with the cell from arch_slats() instead.
+// ARCH_TILE uses this room's grid: elsewhere call arch_tileShade(gridUV, pitch, m) from your own material id.
+//
 // Scene switches (add to the scene's "defines"):
+//   SDF_NO_ROOM         map_arch adds nothing (use the functions + materials in another scene)
 //   ARCH_DOOR_OPEN      door swung ~75 deg into the room, as in IMG_4963
 //   ARCH_NO_BACK_SLATS  plain black back face on the partition (cheaper)
+// Always on (@replaces ARCH_CEILING_CUT_FIXTURES): when modules/fixtures.glsl is in the scene, its
+// fixtures_ceiling_cut(p) holes are cut out of the tiles and S8 builds the devices recessed.
+// v2 (S19): T-bar collapses to a painted line past ~3 mm/pixel (its 1.5 mm side faces made black specks in
+// preview AO), gradient frost film on the storefront glass (P6 values), storefront head raised to 2.95.
 // ============================================================================
 // @replaces RB_NO_FLOOR RB_NO_CEILING RB_NO_SOFFIT RB_NO_END_WALL RB_NO_SLAT_WALL RB_NO_BENCH RB_NO_STOREFRONT
+// @replaces ARCH_CEILING_CUT_FIXTURES
 
 #define ARCH_DRYWALL    101   // painted drywall (soffit, cove pocket, storefront head bulkhead)
 #define ARCH_TILE       102   // 2x4 mineral-fibre lay-in tile
 #define ARCH_TBAR       103   // white enamel T-bar grid
 #define ARCH_ALU_BLACK  104   // black anodised storefront frame
-#define ARCH_GLASS      105   // storefront glass: clear above ARCH_FROST_Z, frosted (film) below
+#define ARCH_GLASS      105   // storefront glass: gradient frost film below ARCH_FROST_Z1
 #define ARCH_HANDLE     106   // door lever + rose
 #define ARCH_THRESHOLD  107   // mill-finish aluminium threshold
 #define ARCH_SLAT       110   // oak slat (wraps W_OAK_SLAT, adds per-slat variation)
@@ -35,34 +46,48 @@ const float ARCH_COVE_W   = 0.10;   // cove pocket width behind the fascia
 const float ARCH_FASCIA_T = 0.016;  // fascia lip thickness
 const float ARCH_FASCIA_TOP = 3.07; // top of the fascia lip (light slot 3.07..3.12)
 const float ARCH_POCKET_FLOOR = 3.03; // LED sits on this ledge
-const float ARCH_W = 6.20, ARCH_D = 6.64;
-const vec2  ARCH_PW_A = vec2(2.10, 2.45);   // partition free end (room-side slat face)
-const vec2  ARCH_PW_B = vec2(6.20, 5.28);   // partition room face meets the end wall (S7 refit of 4973 + IMG_4964; P7 had 4.64)
+const float ARCH_END_Y0 = 5.10;            // end-wall slats start behind the partition (junction y 5.309)
+const float ARCH_W = 6.306, ARCH_D = 6.64;    // end-wall slat face x (S13 plan_v2; P7/S2 had 6.20), desk wall y
+const vec2  ARCH_PW_A = vec2(1.601, 2.356); // partition free end (room-side slat face)       S13 plan_v2 joint solve
+const vec2  ARCH_PW_B = vec2(6.306, 5.309); // partition room face meets the end wall          (S2: (2.10,2.45)->(6.20,5.28))
 const float ARCH_PW_T = 0.20;               // partition thickness (slat face to slat face)
 const float ARCH_SLAT_PITCH = 0.060, ARCH_SLAT_W = 0.040, ARCH_SLAT_D = 0.021;
 const float ARCH_SLAT_JOINT = 1.10;         // horizontal panel joint height
-const float ARCH_FROST_Z = 1.25;            // frosted film band on the storefront glass
-const float ARCH_SF_HEAD = 2.85;            // storefront head bottom = door top
+// gradient frost film: full below Z0, clear above Z1 (world z, P6). Override with scene defines, e.g. "ARCH_FROST_Z0 0.6"
+#ifndef ARCH_FROST_Z0
+#define ARCH_FROST_Z0 0.85
+#endif
+#ifndef ARCH_FROST_Z1
+#define ARCH_FROST_Z1 1.40
+#endif
+const float ARCH_FROST_ROUGH = 0.42, ARCH_FROST_MILK = 0.18;
+const float ARCH_SF_HEAD = 2.785;           // storefront head bottom = door top (S13 + S19 refit on IMG_4963, +-0.05)
+const float ARCH_SF_HEAD_H = 0.10;          // black head frame; painted drywall bulkhead above it up to the soffit
 const float ARCH_RET_X1 = 5.60;             // 45 deg return runs from (1.97,0) to x = 5.6
 // ceiling grid (measured lines x 1.70 2.92 4.13 5.35, y 3.74 4.35 4.97 5.59)
 const vec2  ARCH_GRID_O = vec2(1.70, 3.74);
 const vec2  ARCH_GRID_P = vec2(1.2167, 0.6167);
 // bench (in partition frame: u along the slat face from the free end, v out into the room)
-const float ARCH_BENCH_D = 0.46, ARCH_BENCH_U0 = -0.06, ARCH_BENCH_U1 = 2.90, ARCH_BENCH_H = 0.45;
+const float ARCH_BENCH_D = 0.46, ARCH_BENCH_U0 = -0.06, ARCH_BENCH_U1 = 2.90, ARCH_BENCH_H = 0.45;  // (S2 shape, kept for arch_bench2 users)
+// S13 bench: a crescent. Front edge = circle through the 9 measured front points (+-4 cm), tip on the partition
+// at (3.196, 3.533) (u ~1.98); a round end of radius ARCH_BENCH_CAP about the partition's centre line wraps the free end.
+const vec2  ARCH_BENCH_C = vec2(3.6807, 0.2992);
+const float ARCH_BENCH_R = 3.2925, ARCH_BENCH_CAP = 0.48, ARCH_BENCH_TIP_U = 1.98;
 
 // ---------- frames ----------
-// The partition is a shallow circular arc from the free end A to the end wall B, bowing away from the room
-// by ARCH_PW_SAG (the video and IMG_4964 show it curving; the bench points of P7 fix A).
-const float ARCH_PW_SAG = 0.25;
+// The partition is a shallow circular arc from the free end A to the end wall B. ARCH_PW_SAG > 0 bows it away
+// from the room, < 0 toward the room. S13's room-face polyline (plan_v2) fits sagitta -0.17 to 8 mm:
+// 39 deg at the free end, 25 deg at the end wall, 32 deg mean.
+const float ARCH_PW_SAG = -0.17;
 vec2 arch_pwC(){ vec2 d=ARCH_PW_B-ARCH_PW_A; float c=length(d); vec2 t=d/c, n=vec2(-t.y,t.x);
-  float R=(c*c*0.25+ARCH_PW_SAG*ARCH_PW_SAG)/(2.0*ARCH_PW_SAG); return (ARCH_PW_A+ARCH_PW_B)*0.5+n*(R-ARCH_PW_SAG); }
+  float s=abs(ARCH_PW_SAG), R=(c*c*0.25+s*s)/(2.0*s); return (ARCH_PW_A+ARCH_PW_B)*0.5+n*sign(ARCH_PW_SAG)*(R-s); }
 float arch_pwR(){ return length(ARCH_PW_A-arch_pwC()); }
 float arch_pwAng(vec2 a, vec2 b){ return atan(a.x*b.y-a.y*b.x, dot(a,b)); }   // signed angle a -> b
 float arch_pwLen(){ vec2 C=arch_pwC(); return abs(arch_pwAng(ARCH_PW_A-C, ARCH_PW_B-C))*arch_pwR(); }
 // partition frame: x = u (arc length along the room-side slat face, 0 at the free end, + toward the end wall),
 // y = v (out of the room-side slat face, + into the room)
 vec2 arch_pwFrame(vec2 xy){ vec2 C=arch_pwC(); float R=arch_pwR(); vec2 a=ARCH_PW_A-C, b=ARCH_PW_B-C, d=xy-C;
-  float sg=sign(arch_pwAng(a,b)); return vec2(sg*arch_pwAng(a,d)*R, R-length(d)); }
+  float sg=sign(arch_pwAng(a,b)); return vec2(sg*arch_pwAng(a,d)*R, sign(ARCH_PW_SAG)*(R-length(d))); }
 // signed distance to the room region (negative inside): behind the glass line y=0 and the 45 deg return
 float arch_roomOut(vec2 xy){ return max(-(xy.y+0.06), -((xy.y-xy.x+1.97)*0.70710678+0.06)); }
 
@@ -80,16 +105,30 @@ float arch_slats(float s, float w, float z, float s0, float s1, float z0, float 
   return opExtrude(d2, z-(zlo+zhi)*0.5, (zhi-zlo)*0.5);
 }
 // T-bar lay-in grid: distance to the exposed 24 mm tee faces hanging 1.5 mm below the tile face at fieldZ
-float arch_tbarGrid(vec2 xy, float z, float fieldZ, vec2 o, vec2 pitch){
+// drop = how far the tee face hangs below the tile face (1.5 mm real; 0 when it is sub-pixel)
+float arch_tbarGrid(vec2 xy, float z, float fieldZ, vec2 o, vec2 pitch, float drop){
   vec2 g=xy-o; g=abs(g-pitch*round(g/pitch));
   float d2=min(g.x,g.y)-0.012;
-  return opExtrude(d2, z-(fieldZ+0.0075), 0.009)-0.0005;
+  float h=0.0075+drop*0.5;
+  return opExtrude(d2, z-(fieldZ+0.0165-h), h)-0.0005;
 }
+float arch_tbarGrid(vec2 xy, float z, float fieldZ, vec2 o, vec2 pitch){ return arch_tbarGrid(xy, z, fieldZ, o, pitch, 0.0015); }
+// distance (m) from a point on the tile face to the nearest grid line, for the painted tee
+float arch_tbarLine(vec2 xy, vec2 o, vec2 pitch){ vec2 g=xy-o; g=abs(g-pitch*round(g/pitch)); return min(g.x,g.y); }
+// tee relief fades out between these pixel footprints (m); the tile material paints the tee past it
+const float ARCH_TBAR_LOD0 = 0.0015, ARCH_TBAR_LOD1 = 0.003;
 // plan shape of the bench: rectangle u in [u0,u1], v in [0,depth], quarter-round end of radius depth at u0
 float arch_bench2(vec2 q, float depth, float u0, float u1){
   float box=sdBox2(q-vec2((u0+u1)*0.5, depth*0.5), vec2((u1-u0)*0.5, depth*0.5)-0.01)-0.01;
   float cap=max(length(q-vec2(u0,0.0))-depth, -q.y);
   return min(box,cap);
+}
+
+// plan shape of the crescent bench (negative inside), q = arch_pwFrame(xy)
+float arch_benchPlan(vec2 xy, vec2 q){
+  float body=max(max(length(xy-ARCH_BENCH_C)-ARCH_BENCH_R, -q.y), -q.x);
+  float cap=length(q-vec2(0.0,-ARCH_PW_T*0.5))-ARCH_BENCH_CAP;
+  return min(body, cap);
 }
 
 // ---------- soffit plan region (negative = under the soffit) ----------
@@ -124,11 +163,18 @@ void arch_floor(vec3 p, inout vec2 res){
 }
 
 // ---------- ceiling: field, T-bar, soffit with cove pocket ----------
+#if defined(ARCH_CEILING_CUT_FIXTURES) && defined(RB_NO_PRINTS)
+float fixtures_ceiling_cut(vec3 p);   // defined in modules/fixtures.glsl (comes later in the scene)
+#endif
 void arch_ceiling(vec3 p, inout vec2 res){
   float room=arch_roomOut(p.xy);
   if(max(ARCH_SOFFIT_Z-0.02-p.z, room) > res.x) return;
   float s2=arch_soffit2(p.xy);
-  addObj(res, max(ARCH_FIELD_Z-p.z, room), float(ARCH_TILE));
+  float tile=max(ARCH_FIELD_Z-p.z, room);
+  #if defined(ARCH_CEILING_CUT_FIXTURES) && defined(RB_NO_PRINTS)   // RB_NO_PRINTS = modules/fixtures.glsl is in the scene
+  tile=max(tile, -fixtures_ceiling_cut(p));
+  #endif
+  addObj(res, tile, float(ARCH_TILE));
   float body=max(max(s2, room), max(ARCH_SOFFIT_Z-p.z, p.z-3.30));
   // cove pocket behind the fascia lip, and the light slot above the lip
   float pocket=sdBox2(vec2(s2+(ARCH_FASCIA_T+ARCH_COVE_W)*0.5, p.z-(ARCH_POCKET_FLOOR+ARCH_FIELD_Z)*0.5),
@@ -138,7 +184,9 @@ void arch_ceiling(vec3 p, inout vec2 res){
   body=max(body, -min(pocket, slot));
   addObj(res, body, float(ARCH_DRYWALL));
   if(p.z<ARCH_FIELD_Z-0.004-res.x) return;
-  addObj(res, max(arch_tbarGrid(p.xy, p.z, ARCH_FIELD_Z, ARCH_GRID_O, ARCH_GRID_P), max(-s2-0.002, room)), float(ARCH_TBAR));
+  float drop=0.0015*(1.0-smoothstep(ARCH_TBAR_LOD0, ARCH_TBAR_LOD1, gFoot));
+  if(drop<1e-4) return;                                   // far: flat field, the tee is painted by ARCH_TILE
+  addObj(res, max(arch_tbarGrid(p.xy, p.z, ARCH_FIELD_Z, ARCH_GRID_O, ARCH_GRID_P, drop), max(-s2-0.002, room)), float(ARCH_TBAR));
 }
 
 // ---------- slat partition, end wall, bench ----------
@@ -146,8 +194,10 @@ void arch_partition(vec3 p, inout vec2 res){
   vec2 q=arch_pwFrame(p.xy); float L=arch_pwLen(); float T=ARCH_PW_T;
   // bound: partition slab + bench, z 0..soffit
   float bnd=opExtrude(sdBox2(q-vec2((L-0.6)*0.5, 0.25-T*0.5), vec2((L+0.6)*0.5, 0.25+T*0.5+0.02)), p.z-1.5, 1.52);
-  if(bnd > res.x) return;
+  float bndB=opExtrude(sdBox2(q-vec2(0.75, -0.05), vec2(1.35, 0.55)), p.z-0.25, 0.25);   // bench incl. the round end
+  if(min(bnd,bndB) > res.x) return;
   float cell;
+  if(bnd < res.x){
   // black felt core
   addObj(res, opExtrude(sdBox2(q-vec2((L+ARCH_SLAT_D)*0.5, -T*0.5), vec2((L-ARCH_SLAT_D)*0.5, T*0.5-ARCH_SLAT_D)), p.z-1.5, 1.5), float(W_FELT_BACK));
   // room face slats (v = 0), back face (v = -T), slat-clad free end (u = 0)
@@ -156,20 +206,22 @@ void arch_partition(vec3 p, inout vec2 res){
   addObj(res, arch_slats(L-q.x, -T-q.y, p.z, 0.0, L, 0.0, ARCH_SOFFIT_Z, ARCH_SLAT_JOINT, cell), float(ARCH_SLAT));
   #endif
   addObj(res, arch_slats(-q.y, -q.x, p.z, 0.0, T, 0.0, ARCH_SOFFIT_Z, ARCH_SLAT_JOINT, cell), float(ARCH_SLAT));
+  }
   // bench: black toe kick, oak body, 30 mm black top with eased edge
   if(p.z-ARCH_BENCH_H > res.x) return;
-  float b2=arch_bench2(q, ARCH_BENCH_D, ARCH_BENCH_U0, ARCH_BENCH_U1);
+  float b2=arch_benchPlan(p.xy, q);
   addObj(res, opExtrude(b2+0.05, p.z-0.035, 0.035), float(W_BASE_BLACK));
   addObj(res, opExtrude(b2+0.015, p.z-0.245, 0.175), float(W_OAK_CABINET));
   addObj(res, opExtrude(b2+0.004, p.z-(ARCH_BENCH_H-0.015), 0.011)-0.004, float(W_BENCH_TOP));
   // black base strip along the room face past the bench (video 2-3 s)
-  addObj(res, opExtrude(sdBox2(q-vec2((ARCH_BENCH_U1+L)*0.5, 0.006), vec2((L-ARCH_BENCH_U1)*0.5, 0.006)), p.z-0.04, 0.04), float(W_BASE_BLACK));
+  addObj(res, opExtrude(sdBox2(q-vec2((ARCH_BENCH_TIP_U+L)*0.5, 0.006), vec2((L-ARCH_BENCH_TIP_U)*0.5, 0.006)), p.z-0.04, 0.04), float(W_BASE_BLACK));
 }
 void arch_endWall(vec3 p, inout vec2 res){
-  if(sdBox(p-vec3(ARCH_W+0.05, 5.64, 1.5), vec3(0.06, 1.02, 1.52)) > res.x) return;
+  if(sdBox(p-vec3(ARCH_W+0.05, 5.90, 1.5), vec3(0.06, 0.86, 1.52)) > res.x) return;
   float cell;
-  addObj(res, sdBox(p-vec3(ARCH_W+ARCH_SLAT_D+0.05, 5.64, 1.5), vec3(0.05, 1.0, 1.5)), float(W_FELT_BACK));
-  addObj(res, arch_slats(p.y, ARCH_W-p.x, p.z, 4.64, ARCH_D, 0.0, ARCH_SOFFIT_Z, ARCH_SLAT_JOINT, cell), float(ARCH_SLAT));
+  // felt backing runs a little past the desk wall so the corner reads as a dark reveal (stone stops at x 6.25)
+  addObj(res, sdBox(p-vec3(ARCH_W+ARCH_SLAT_D+0.05, 5.90, 1.5), vec3(0.05, 0.85, 1.5)), float(W_FELT_BACK));
+  addObj(res, arch_slats(p.y, ARCH_W-p.x, p.z, ARCH_END_Y0, ARCH_D, 0.0, ARCH_SOFFIT_Z, ARCH_SLAT_JOINT, cell), float(ARCH_SLAT));
 }
 
 // ---------- storefront ----------
@@ -207,7 +259,8 @@ void arch_storefront(vec3 p, inout vec2 res){
     float fr=arch_frame(p, vec3(0.055,0,H*0.5), vec3(0.035,0.05,H*0.5));                    // hinge jamb
     fr=min(fr, arch_frame(p, vec3(0.98,0,H*0.5), vec3(0.025,0.05,H*0.5)));                  // mullion
     fr=min(fr, arch_frame(p, vec3(1.945,0,H*0.5), vec3(0.03,0.05,H*0.5)));                  // corner post
-    fr=min(fr, arch_frame(p, vec3(0.985,0,(H+ARCH_SOFFIT_Z)*0.5), vec3(0.985,0.05,(ARCH_SOFFIT_Z-H)*0.5))); // head
+    fr=min(fr, arch_frame(p, vec3(0.985,0,H+ARCH_SF_HEAD_H*0.5), vec3(0.985,0.05,ARCH_SF_HEAD_H*0.5)));     // head
+    addObj(res, sdBox(p-vec3(0.985,0,(H+ARCH_SF_HEAD_H+ARCH_SOFFIT_Z)*0.5+0.01), vec3(0.985,0.06,(ARCH_SOFFIT_Z-H-ARCH_SF_HEAD_H)*0.5+0.01)), float(ARCH_DRYWALL));
     fr=min(fr, arch_frame(p, vec3(1.46,0,0.025), vec3(0.465,0.05,0.025)));                  // sill under fixed panel
     addObj(res, fr, float(ARCH_ALU_BLACK));
     addObj(res, sdBox(p-vec3(1.46,0,(H+0.05)*0.5), vec3(0.46,0.006,(H-0.05)*0.5)), float(ARCH_GLASS));
@@ -222,7 +275,8 @@ void arch_storefront(vec3 p, inout vec2 res){
   vec3 r=vec3(dot(p.xy-o,t), dot(p.xy-o,n), p.z);
   if(sdBox(r-vec3(Ls*0.5,0,1.5), vec3(Ls*0.5+0.05,0.08,1.52)) < res.x){
     float H=ARCH_SF_HEAD;
-    float fr=arch_frame(r, vec3(Ls*0.5,0,(H+ARCH_SOFFIT_Z)*0.5), vec3(Ls*0.5,0.05,(ARCH_SOFFIT_Z-H)*0.5));
+    float fr=arch_frame(r, vec3(Ls*0.5,0,H+ARCH_SF_HEAD_H*0.5), vec3(Ls*0.5,0.05,ARCH_SF_HEAD_H*0.5));
+    addObj(res, sdBox(r-vec3(Ls*0.5,0,(H+ARCH_SF_HEAD_H+ARCH_SOFFIT_Z)*0.5+0.01), vec3(Ls*0.5,0.06,(ARCH_SOFFIT_Z-H-ARCH_SF_HEAD_H)*0.5+0.01)), float(ARCH_DRYWALL));
     fr=min(fr, arch_frame(r, vec3(Ls*0.5,0,0.025), vec3(Ls*0.5,0.05,0.025)));
     float id; float ls=opRepLim(r.x-0.02, 1.20, 1.0, floor((Ls-0.1)/1.2), id);
     fr=min(fr, arch_frame(vec3(ls,r.y,r.z), vec3(0,0,H*0.5), vec3(0.025,0.05,H*0.5)));
@@ -233,6 +287,9 @@ void arch_storefront(vec3 p, inout vec2 res){
 }
 
 void map_arch(vec3 p, inout vec2 res){
+  #ifdef SDF_NO_ROOM
+  return;            // other scenes can include this file for its functions/materials without the SFO shell
+  #endif
   arch_floor(p, res);
   arch_ceiling(p, res);
   arch_partition(p, res);
@@ -241,9 +298,31 @@ void map_arch(vec3 p, inout vec2 res){
 }
 
 // ---------- materials ----------
+// Reusable lay-in tile shading. g = position in grid cells (xy - origin)/pitch, pitch = grid pitch in m.
+// Per-tile shade, shadow line at the tile edge, the 24 mm tee painted in where the relief has been LOD'd away,
+// fissured + pin-perforated mineral-fibre normals near the camera.
+void arch_tileShade(vec2 g, vec2 pitch, inout Mat m){
+  vec2 xy=g*pitch; vec2 c=floor(g);
+  float tv=ihash2(ivec2(c)+ivec2(31,7));
+  vec2 eg=abs(fract(g)-0.5)*pitch; float edge=min(pitch.x*0.5-eg.x, pitch.y*0.5-eg.y);   // m to the grid line
+  m.albedo=srgbHex(0xeeece6)*(0.975+0.04*tv)*mix(0.78,1.0,smoothstep(0.0,0.006,edge-0.012));
+  m.rough=0.95; m.spec=0.02;
+  float fw=max(gFoot,1e-4);
+  float tee=clamp((0.012-edge)/fw+0.5, 0.0, 1.0)*smoothstep(ARCH_TBAR_LOD0, ARCH_TBAR_LOD1, gFoot);
+  m.albedo=mix(m.albedo, srgbHex(0xf1f0ec), tee); m.rough=mix(m.rough, 0.32, tee); m.spec=mix(m.spec, 0.045, tee);
+  float k=smoothstep(0.004,0.0006,gFoot)*(1.0-tee);
+  if(k>0.0){
+    vec2 uv=xy*140.0;
+    float h0=fbm2(uv,3); vec2 e=vec2(0.02,0.0);
+    vec2 gr=vec2(fbm2(uv+e.xy,3)-h0, fbm2(uv+e.yx,3)-h0)/e.x;
+    vec3 pin=voronoi3(vec3(xy*420.0, 0.5)); float hole=smoothstep(0.16,0.10,pin.x);
+    m.albedo*=1.0-0.25*hole*k;
+    m.n=perturbN(m.n, vec3(gr*0.35*k, 0.0));
+  }
+}
 float arch_slatSeed(vec3 p){ // per-slat random number, recomputed from the position
   float cell;
-  if(p.x > ARCH_W-0.06 && p.y > 4.60) return ihash2(ivec2(int(floor((p.y-4.64)/ARCH_SLAT_PITCH)), 7));
+  if(p.x > ARCH_W-0.06 && p.y > ARCH_END_Y0-0.04) return ihash2(ivec2(int(floor((p.y-ARCH_END_Y0)/ARCH_SLAT_PITCH)), 7));
   vec2 q=arch_pwFrame(p.xy);
   if(q.x < 0.004) return ihash2(ivec2(int(floor(-q.y/ARCH_SLAT_PITCH)), 11));
   int face = q.y < -ARCH_PW_T*0.5 ? 13 : 17;
@@ -269,24 +348,7 @@ bool mat_arch(int id, vec3 p, inout Mat m){
       m.n=perturbN(m.n, g*0.00006*k); }
     return true;
   }
-  if(id==ARCH_TILE){
-    vec2 g=(p.xy-ARCH_GRID_O)/ARCH_GRID_P; vec2 c=floor(g);
-    float tv=ihash2(ivec2(c)+ivec2(31,7));
-    vec2 eg=abs(fract(g)-0.5)*ARCH_GRID_P; float edge=min(ARCH_GRID_P.x*0.5-eg.x, ARCH_GRID_P.y*0.5-eg.y); // m to tile edge
-    m.albedo=srgbHex(0xeeece6)*(0.975+0.04*tv)*mix(0.78,1.0,smoothstep(0.0,0.006,edge-0.012));
-    m.rough=0.95; m.spec=0.02;
-    // fine fissured / pin-perforated mineral fibre surface, as bent normals
-    float k=smoothstep(0.004,0.0006,gFoot);
-    if(k>0.0){
-      vec2 uv=p.xy*vec2(140.0,140.0);
-      float h0=fbm2(uv,3); vec2 e=vec2(0.02,0.0);
-      vec2 gr=vec2(fbm2(uv+e.xy,3)-h0, fbm2(uv+e.yx,3)-h0)/e.x;
-      vec3 pin=voronoi3(vec3(p.xy*420.0, 0.5)); float hole=smoothstep(0.16,0.10,pin.x);
-      m.albedo*=1.0-0.25*hole*k;
-      m.n=perturbN(m.n, vec3(gr*0.35*k, 0.0));
-    }
-    return true;
-  }
+  if(id==ARCH_TILE){ arch_tileShade((p.xy-ARCH_GRID_O)/ARCH_GRID_P, ARCH_GRID_P, m); return true; }
   if(id==ARCH_TBAR){ m.albedo=srgbHex(0xf1f0ec); m.rough=0.32; m.spec=0.045; return true; }
   if(id==ARCH_ALU_BLACK){
     m.albedo=srgbHex(0x1b1b1c); m.rough=0.38; m.spec=0.05;
@@ -294,8 +356,14 @@ bool mat_arch(int id, vec3 p, inout Mat m){
     return true;
   }
   if(id==ARCH_GLASS){
-    if(p.z < ARCH_FROST_Z){ mat_core(M_GLASS_FROST, p, m); m.rough=0.45; m.trans=0.85; m.albedo=vec3(0.93,0.95,0.95); }
-    else mat_core(M_GLASS, p, m);
+    // Gradient frost film (dot-screen style): a 1 mm cell is frosted with probability f, so the film averages to
+    // P6's frost f (roughness 0.42 f, milky white layer 0.18 f) while every hit stays a valid clear-or-frosted
+    // lobe (the path tracer's thin glass is either straight-through or diffuse-transmitting, switching at 0.25).
+    float f=1.0-smoothstep(ARCH_FROST_Z0, ARCH_FROST_Z1, p.z);
+    ivec3 c=ivec3(floor(p*1000.0));
+    float h=ihash2(ivec2(c.x*73856093 ^ c.y*19349663, c.z));
+    mat_core(M_GLASS, p, m);
+    if(h < f){ m.rough=ARCH_FROST_ROUGH; m.trans=1.0-ARCH_FROST_MILK; m.albedo=vec3(0.92,0.94,0.94); }
     return true;
   }
   if(id==ARCH_HANDLE){ m.albedo=srgbHex(0x2a2a2b); m.metal=1.0; m.rough=0.32; return true; }

@@ -1,0 +1,1 @@
+{"title":"QA: room with the door open, as in IMG_4963","include":["../../scenes/room.json"],"defines":["ARCH_DOOR_OPEN"]}

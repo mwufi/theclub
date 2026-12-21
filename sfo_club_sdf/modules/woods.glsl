@@ -20,8 +20,8 @@
 //     float woods_figure(vec3 q, WoodSpec w, float seed, out float h)  -> 0..1 darkness, h = height (m)
 //     vec3  woods_grain(vec3 p, vec3 axis, float seed, WoodSpec w)    -> linear albedo, any point
 //     void  woods_shadeBoard(vec3 q, vec3 tx, vec3 ty, WoodSpec w, float seed, float bump, inout Mat m)
-//     void  woods_oakSlat(vec3 q, float slatIndex, inout Mat m)  q in slat frame, tx/ty from m.n
-//     void  woods_lvp(vec2 xy, inout Mat m)  /  woods_carpet(vec2 xy, inout Mat m)
+//     void  woods_oakSlat(vec3 q, vec3 tx, vec3 ty, float slatIndex, inout Mat m)  q in slat frame, tx/ty its world axes
+//     void  woods_lvp(vec3 p, inout Mat m)  /  woods_carpet(vec3 p, inout Mat m)  /  woods_felt(vec3 p, inout Mat m)  (world point)
 //     WoodSpec woods_spec_oakSlat() / _teak() / _walnut() / _oakCabinet() / _lvp()
 // Everything fades sub-pixel detail with gFoot (pixel footprint), so far surfaces stay calm.
 // ============================================================================

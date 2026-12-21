@@ -1,0 +1,6 @@
+spp 1/1  50.6s
+[page] [.WebGL-0xbcc0036c200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[page] [.WebGL-0xbcc0036c200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+wrote /home/claude/sfo_sdf/renders/qa_r1/raw/IMG_4966_prev.png 300x225 in 50.8s
+[page] [.WebGL-0xbcc0036c200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[page] [.WebGL-0xbcc0036c200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)

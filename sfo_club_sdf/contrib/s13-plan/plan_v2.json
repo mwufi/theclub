@@ -1,0 +1,303 @@
+{
+ "version": "v2 (S13 joint refit, 2026-12-20)",
+ "frame": "SPEC frame: metres; x along desk wall from lattice front/base line (x=0); y from storefront glass (y=0); z up",
+ "gauge_note": "No photo links the storefront to the desk wall, so the room depth (desk-wall y) cannot be measured from these photos. It is held at P7's 6.64 +-0.10 by a prior, and every y below moves with it. Distances measured from the desk wall are solid.",
+ "desk_wall": {
+  "y_stone_face": 6.647,
+  "x": [
+   -0.1,
+   6.306
+  ]
+ },
+ "lattice_wall": {
+  "x_front": 0.0,
+  "x_stone_face": -0.1
+ },
+ "end_wall": {
+  "x_slat_face": 6.306,
+  "y": [
+   5.309,
+   6.647
+  ],
+  "width_m": 1.339,
+  "conf": "width +-0.05 (solid); x +-0.2 (tied to overall scale)"
+ },
+ "partition_room_face": {
+  "polyline": [
+   [
+    1.601,
+    2.356
+   ],
+   [
+    2.189,
+    2.811
+   ],
+   [
+    2.777,
+    3.241
+   ],
+   [
+    3.365,
+    3.647
+   ],
+   [
+    3.953,
+    4.028
+   ],
+   [
+    4.541,
+    4.385
+   ],
+   [
+    5.13,
+    4.717
+   ],
+   [
+    5.718,
+    5.025
+   ],
+   [
+    6.306,
+    5.309
+   ]
+  ],
+  "free_end": [
+   1.601,
+   2.356
+  ],
+  "junction_with_end_wall": [
+   6.306,
+   5.309
+  ],
+  "angle_deg_mean": 31.974,
+  "quadratic": {
+   "a": 4.057,
+   "b": 0.624,
+   "c": -0.035,
+   "form": "y = a + b(x-4) + c(x-4)^2"
+  },
+  "bow_m": 0.196,
+  "bow_sign": "away from the room (toward the storefront) at mid-span; weak, the data allow 0..0.25",
+  "conf": "angle +-1.5 deg; junction +-0.08 from the desk wall; free end x +-0.15 (seen only in IMG_4974)"
+ },
+ "bench": {
+  "top_z": 0.451,
+  "shape": "crescent: ~0.55 deep at the rounded end round the free end, tapering to a point on the partition face",
+  "front_edge_z045": [
+   [
+    1.33,
+    2.61
+   ],
+   [
+    1.57,
+    2.86
+   ],
+   [
+    1.76,
+    2.99
+   ],
+   [
+    1.99,
+    3.1
+   ],
+   [
+    2.3,
+    3.25
+   ],
+   [
+    2.47,
+    3.32
+   ],
+   [
+    2.72,
+    3.45
+   ],
+   [
+    2.93,
+    3.54
+   ],
+   [
+    3.06,
+    3.57
+   ]
+  ],
+  "tip_on_partition": [
+   3.196,
+   3.533
+  ],
+  "conf": "+-0.08 (back-projected from IMG_4974 / IMG_4964 at z 0.45)"
+ },
+ "heights": {
+  "soffit_underside": 2.974,
+  "ceiling_field": 3.225,
+  "credenza_top": 0.858,
+  "shelf_tops": [
+   1.781,
+   2.283
+  ],
+  "storefront_head": 2.785,
+  "conf": "ceiling: P7's tile grid gives 3.12, a free fit here gives 3.35; kept as a soft prior -> overall scale uncertain ~3%"
+ },
+ "desks": {
+  "front_y": 6.052,
+  "depth": 0.596,
+  "x_edges": [
+   -0.01,
+   1.557,
+   3.18,
+   4.808
+  ]
+ },
+ "prints": {
+  "outer_w": 0.785,
+  "outer_h": 0.784,
+  "centers_x": [
+   0.715,
+   2.296,
+   3.852
+  ],
+  "center_z": [
+   1.592,
+   1.605,
+   1.611
+  ]
+ },
+ "credenza": {
+  "depth_from_end_wall": 0.665,
+  "top_z": 0.858,
+  "right_end": "follows the partition face"
+ },
+ "shelves": {
+  "depth": 0.166,
+  "tops_z": [
+   1.781,
+   2.283
+  ]
+ },
+ "ceiling_fixtures_xy": {
+  "supply_diffuser": [
+   2.178,
+   5.983
+  ],
+  "smoke_detector_a": [
+   2.153,
+   5.431
+  ],
+  "speaker_a": [
+   4.701,
+   5.965
+  ],
+  "smoke_detector_b": [
+   5.099,
+   5.382
+  ],
+  "downlight_b": [
+   5.582,
+   5.371
+  ]
+ },
+ "end_wall_outlet": {
+  "y": 5.96,
+  "z": 0.927
+ },
+ "storefront": {
+  "corner_x": 1.903,
+  "door_mullion_x": 0.979,
+  "hinge_jamb_x": 0.135,
+  "head_z": 2.785,
+  "conf": "from IMG_4963 + video 7 s only; scale set by assumed camera heights (~1.6); head z +-0.15"
+ },
+ "cameras": {
+  "IMG_4963": {
+   "pos": [
+    0.4799,
+    2.3299,
+    1.5912
+   ]
+  },
+  "IMG_4964": {
+   "pos": [
+    0.3237,
+    1.7478,
+    1.6016
+   ]
+  },
+  "IMG_4965": {
+   "pos": [
+    1.1041,
+    1.7237,
+    1.585
+   ]
+  },
+  "IMG_4974": {
+   "pos": [
+    2.6645,
+    4.4354,
+    1.3739
+   ]
+  },
+  "IMG_4973": {
+   "pos": [
+    4.0437,
+    5.3724,
+    1.3152
+   ]
+  },
+  "IMG_4969": {
+   "pos": [
+    1.7265,
+    4.3154,
+    1.4727
+   ]
+  },
+  "IMG_4971": {
+   "pos": [
+    4.023,
+    5.6309,
+    1.6372
+   ]
+  },
+  "IMG_4970": {
+   "pos": [
+    3.8018,
+    5.2728,
+    1.568
+   ]
+  },
+  "IMG_4972": {
+   "pos": [
+    4.2156,
+    4.9239,
+    1.5381
+   ]
+  },
+  "IMG_4968": {
+   "pos": [
+    0.8301,
+    4.0052,
+    1.7656
+   ]
+  },
+  "video_t2.5": {
+   "pos": [
+    2.546,
+    4.7936,
+    1.7667
+   ]
+  },
+  "video_t3.0": {
+   "pos": [
+    2.6846,
+    4.8903,
+    1.8985
+   ]
+  },
+  "video_t7.0": {
+   "pos": [
+    0.6368,
+    3.9567,
+    1.6601
+   ]
+  }
+ }
+}

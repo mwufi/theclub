@@ -1,0 +1,4 @@
+compiled in 1 process(es) 41.9s
+spp 1/1  43.3s
+rendered 1 spp in 1.4s  (1.36 s per spp per process, 49.6k samples/s)
+wrote /home/claude/sfo_sdf/renders/qa_r3/raw/IMG_4968_prev.png 300x225 in 43.5s

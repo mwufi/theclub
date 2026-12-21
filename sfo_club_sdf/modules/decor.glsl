@@ -18,20 +18,23 @@
 // ============================================================================
 
 // ---------------- placement (SPEC frame, metres) ----------------
-// end-wall shelves (S7, modules/furniture.glsl): tops at z 1.82 / 2.34 (from the video), 0.25 deep from the
-// slat face x = 6.161, from y 6.635 at the stone wall to ~5.30 (wall) / ~5.16 (front) at the skewed free end.
-const float DECOR_SLAT_X = 6.161;
-const float DECOR_TOP_Z  = 2.34;
-const float DECOR_LOW_Z  = 1.82;
-const vec3  DECOR_VASE_T = vec3(6.045, 5.84, DECOR_TOP_Z);   // top shelf vase + upright fern
-const vec3  DECOR_VASE_L = vec3(6.035, 6.42, DECOR_LOW_Z);   // lower shelf vase + boston fern
-const vec3  DECOR_STONES = vec3(6.05, 5.42, DECOR_TOP_Z);
-const vec3  DECOR_VOT_A  = vec3(6.075, 6.13, DECOR_TOP_Z);
-const vec3  DECOR_VOT_B  = vec3(6.035, 6.055, DECOR_TOP_Z);
-const vec3  DECOR_ART    = vec3(6.125, 6.37, DECOR_TOP_Z);   // back-bottom edge of the leaning map frame
-const float DECOR_ART_LEAN = 0.09;                           // radians
-const vec3  DECOR_BOOKS  = vec3(6.045, 5.90, DECOR_LOW_Z);
-const vec3  DECOR_BOWL   = vec3(6.03, 5.52, DECOR_LOW_Z);
+// end-wall shelves: taken from S7's modules/furniture.glsl constants (it must be loaded before this module, as in
+// scenes/room.json), so the dressing follows the shelves when the plan is refit. Item centres sit mid-depth.
+const float DECOR_SLAT_X = FUR_END_X;                    // end-wall slat face
+const float DECOR_TOP_Z  = FUR_SH_Z1;                    // upper shelf top surface
+const float DECOR_LOW_Z  = FUR_SH_Z0;                    // lower shelf top surface
+const float DECOR_IX     = FUR_END_X-FUR_SH_D*0.5;       // item centre line
+const float DECOR_VS = 1.18;                             // vase scale (0.28 m tall, measured in 4972)
+const vec3  DECOR_VASE_T = vec3(DECOR_IX, 5.67, DECOR_TOP_Z);   // top shelf vase + upright fern
+const vec3  DECOR_VASE_L = vec3(DECOR_IX, 6.30, DECOR_LOW_Z);   // lower shelf vase + boston fern
+const vec3  DECOR_STONES = vec3(DECOR_IX, 5.39, DECOR_TOP_Z);
+const vec3  DECOR_VOT_A  = vec3(DECOR_SLAT_X-0.05, 6.11, DECOR_TOP_Z);
+const vec3  DECOR_VOT_B  = vec3(DECOR_SLAT_X-0.115, 6.03, DECOR_TOP_Z);
+const vec3  DECOR_ART    = vec3(DECOR_SLAT_X-0.043, 6.22, DECOR_TOP_Z);   // back-bottom edge of the leaning map frame
+const float DECOR_ART_LEAN = 0.085;                      // radians
+const vec2  DECOR_ART_SZ = vec2(0.36,0.44);
+const vec3  DECOR_BOOKS  = vec3(DECOR_SLAT_X-0.10, 5.88, DECOR_LOW_Z);   // spines overhang the front edge a little
+const vec3  DECOR_BOWL   = vec3(DECOR_IX, 5.44, DECOR_LOW_Z);
 // props: positions back-projected from IMG_4964 through its solved camera: laptop, water glass and a small
 // white dish on the middle desk; suitcase (handle up, top at 0.95) and backpack on the carpet in front of it
 const vec3  DECOR_LAP    = vec3(2.08, 6.27, 0.74);
@@ -40,7 +43,7 @@ const vec3  DECOR_GLASS  = vec3(1.90, 6.15, 0.74);
 const vec3  DECOR_DISH   = vec3(2.67, 6.26, 0.74);
 const vec3  DECOR_CASE   = vec3(2.92, 5.40, 0.0);
 const float DECOR_CASE_R = 0.12;
-const vec3  DECOR_PACK   = vec3(2.60, 5.27, 0.0);
+const vec3  DECOR_PACK   = vec3(2.66, 5.28, 0.0);
 const float DECOR_PACK_R = -0.35;
 
 // ---------------- helpers ----------------
@@ -121,10 +124,10 @@ vec2 decor_fern(vec3 q, float seed, float habit, int n, float faceAz, float best
     // spread azimuths over the front 290 deg
     float az=faceAz+(fract(fi*0.618034+h1*0.08)-0.5)*5.06;
     float elev=mix(mix(0.30,1.05,h2), mix(0.75,1.38,h2), habit);
-    float L=mix(mix(0.15,0.27,h3), mix(0.17,0.31,h3), habit);
+    float L=mix(mix(0.18,0.32,h3), mix(0.20,0.37,h3), habit);
     float bend=mix(mix(1.4,2.5,h4), mix(0.8,1.7,h4), habit)*mix(1.0,0.75,1.0-h2);
-    float pl=mix(0.026,0.021,habit)*(0.85+0.3*h1);
-    float r0=0.010+0.032*h3;
+    float pl=mix(0.029,0.024,habit)*(0.85+0.3*h1);
+    float r0=0.010+0.040*h3;
     vec2 ad=vec2(cos(az),sin(az));
     if(abs(dot(q.xy,vec2(-ad.y,ad.x)))-0.085>r.x) continue;     // far to the side of this frond's plane
     vec3 qo=q-vec3(ad,0.0)*r0;
@@ -142,7 +145,7 @@ float decor_strands(vec3 q, float seed, float rimR, int n, float faceAz){
     float fi=float(i);
     float a=faceAz+(fract(fi*0.38197+decor_h(seed,fi)*0.2)-0.5)*4.2;
     vec2 o=vec2(cos(a),sin(a));
-    float len=0.08+0.16*decor_h(seed+5.0,fi);
+    float len=0.10+0.20*decor_h(seed+5.0,fi);
     vec3 A=vec3(o*(rimR+0.003),0.003);
     vec3 B=A+vec3(o*(0.012+0.012*decor_h(seed+7.0,fi)),-len)+vec3(-o.y,o.x,0.0)*(decor_h(seed+9.0,fi)-0.5)*0.03;
     vec3 pa=q-A, ba=B-A; float bl=length(ba);
@@ -150,14 +153,19 @@ float decor_strands(vec3 q, float seed, float rimR, int n, float faceAz){
     float dc=length(pa-ba*t);
     if(dc>0.012){ d=min(d,dc-0.004); continue; }
     // over-the-rim arc for the top 1.5 cm
-    float sl=t*bl; float cid=floor(sl/0.0062);
+    const float SPB=0.0075;
+    float sl=t*bl; float cid=floor(sl/SPB);
     vec3 side=normalize(cross(ba,vec3(0,0,1))+vec3(0,0,1e-4));
-    for(int j=0;j<=1;j++){
+    vec3 fw=normalize(cross(side,ba));
+    for(int j=DECOR_DYN0;j<=1;j++){
       float c=cid+float(j);
-      float tc=clamp((c+0.5)*0.0062/bl,0.0,1.0);
-      vec3 bc=A+ba*tc+side*((mod(c,2.0)<0.5)?0.0017:-0.0017);
-      float rb=0.0027*(1.0-0.35*tc);
-      d=min(d,length(q-bc)-rb);
+      float tc=clamp((c+0.5)*SPB/bl,0.0,1.0);
+      float ang=c*2.4+fi;                                          // leaves spiral round the stem
+      vec3 off=(side*cos(ang)+fw*sin(ang))*0.0032;
+      vec3 bc=A+ba*tc+off;
+      vec3 lq=q-bc; vec3 ax=normalize(off);                        // flattened round leaf, edge-on to the stem
+      float e=decor_sdEllipsoid(vec3(dot(lq,ax),dot(lq,cross(ax,normalize(ba))),dot(lq,normalize(ba))),vec3(0.0045,0.0016,0.0045)*(1.0-0.3*tc));
+      d=min(d,e*0.8);
     }
     d=min(d,dc-0.0005);
   }
@@ -188,7 +196,7 @@ float decor_stones(vec3 q, float seed, int n){
   for(int i=DECOR_DYN0;i<n;i++){
     float fi=float(i);
     float h=decor_h(seed,fi);
-    float rx=0.046*(1.0-0.085*fi)*(0.93+0.1*h), ry=rx*(0.82+0.12*decor_h(seed+1.0,fi)), rz=0.0088*(0.92+0.2*decor_h(seed+2.0,fi));
+    float rx=0.056*(1.0-0.085*fi)*(0.93+0.1*h), ry=rx*(0.82+0.12*decor_h(seed+1.0,fi)), rz=0.0098*(0.92+0.2*decor_h(seed+2.0,fi));
     float cz=z+rz*0.93;
     vec3 c=vec3((decor_h(seed+3.0,fi)-0.5)*0.009,(decor_h(seed+4.0,fi)-0.5)*0.007,cz);
     vec3 s=rotZ(q-c, h*3.0);
@@ -207,15 +215,15 @@ float decor_tumbler(vec3 q, float r, float h, float wall){
   float i=sdRoundCylZ(q-vec3(0.0,0.0,h*0.5+0.008),r-wall,h*0.5,0.004);
   return max(o,-i);
 }
-// small white ceramic dish (catch-all), base at z=0
+// small white ceramic bowl, base at z=0
 float decor_dish(vec3 q){
-  float o=sdRoundCylZ(q-vec3(0.0,0.0,0.009),0.046,0.009,0.006);
-  return max(o,-sdRoundCylZ(q-vec3(0.0,0.0,0.017),0.039,0.006,0.004));
+  float o=sdCappedConeZ(q-vec3(0.0,0.0,0.018),0.018,0.024,0.047)-0.003;      // small ceramic bowl
+  return max(o,-sdCappedConeZ(q-vec3(0.0,0.0,0.024),0.018,0.02,0.044));
 }
 // thick low glass bowl with a rolled rim, base at z=0 (0.20 dia x 0.045)
 float decor_glassbowl(vec3 q){
-  float rim=sdTorusZ(q-vec3(0.0,0.0,0.026),0.081,0.019);
-  float base=sdRoundCylZ(q-vec3(0.0,0.0,0.008),0.074,0.008,0.004);
+  float rim=sdTorusZ(q-vec3(0.0,0.0,0.027),0.108,0.022);
+  float base=sdRoundCylZ(q-vec3(0.0,0.0,0.008),0.10,0.008,0.004);
   return smin(rim,base,0.02);
 }
 
@@ -233,9 +241,9 @@ vec2 decor_book(vec3 q, vec3 hs, float coverId){
 }
 // world -> book local for book i of the lower-shelf stack. spine faces the room (-x).
 vec3 decor_bookLocal(int i, vec3 p, out vec3 hs, out float cid){
-  vec3 H[4]=vec3[4](vec3(0.131,0.093,0.0135), vec3(0.137,0.097,0.0120), vec3(0.128,0.090,0.0145), vec3(0.134,0.095,0.0110));
-  float A[4]=float[4](0.02,-0.025,0.012,-0.035);
-  float O[4]=float[4](0.004,-0.006,0.008,0.0);
+  vec3 H[4]=vec3[4](vec3(0.160,0.098,0.0125), vec3(0.168,0.104,0.0150), vec3(0.158,0.095,0.0130), vec3(0.150,0.09,0.011));
+  float A[4]=float[4](0.012,-0.02,0.025,-0.035);
+  float O[4]=float[4](0.004,-0.008,0.006,0.0);
   float z=0.0; for(int k=0;k<4;k++){ if(k==i) break; z+=2.0*H[k].z; }
   hs=H[i]; cid=724.0+float(i);
   vec3 d=p-(DECOR_BOOKS+vec3(-0.004*float(i),O[i],z+hs.z));
@@ -347,21 +355,24 @@ vec2 decor_suitcase(vec3 q, float handleExt){
 // BACKPACK: soft daypack standing on its base, back panel at -y; q local, origin floor centre.
 // ============================================================================
 vec2 decor_backpack(vec3 q){
-  float body=sdRoundBox(q-vec3(0.0,0.0,0.215),vec3(0.105,0.04,0.17),0.055);
-  float bulge=decor_sdEllipsoid(q-vec3(0.0,0.012,0.20),vec3(0.14,0.085,0.215))*0.8;
+  float tz=clamp(q.z/0.46,0.0,1.0);
+  float sx=1.0-0.24*tz, sy=1.0-0.18*tz;                 // tapers toward the top
+  vec3 b=vec3(q.x/sx,q.y/sy,q.z);
+  float body=sdRoundBox(b-vec3(0.0,0.0,0.225),vec3(0.095,0.03,0.17),0.055);
+  float bulge=decor_sdEllipsoid(b-vec3(0.0,0.014,0.215),vec3(0.135,0.078,0.235))*0.8;
   body=smin(body,bulge,0.03);
-  float pocket=sdRoundBox(q-vec3(0.0,0.072,0.13),vec3(0.085,0.016,0.085),0.022);
-  body=smin(body,pocket,0.008);
-  body+=0.0015*(vnoise(q*28.0)-0.5);              // soft fabric wrinkles
+  float pocket=sdRoundBox(b-vec3(0.0,0.07,0.135),vec3(0.08,0.014,0.08),0.025);
+  body=smin(body,pocket,0.008)*0.74;
+  body=max(body,-max(abs(b.y-0.03)-0.0015,-body-0.003));   // main zip seam
+  body+=0.0015*(vnoise(q*28.0)-0.5);                       // soft fabric wrinkles
   body=max(body,-q.z);
-  vec2 r=vec2(body*0.8,1030.0);
-  // shoulder straps on the back panel
-  float zc=clamp(q.z,0.06,0.37);
-  float yc=-0.088-0.018*sin(PI*(zc-0.06)/0.31);
-  float strap=sdBox(vec3(abs(q.x)-0.062-0.01*(q.z-0.06)/0.31,q.y-yc,q.z-0.215),vec3(0.026,0.005,0.155))*0.8;
-  // grab handle loop
-  vec2 hp=vec2(length(vec2(q.x,q.z-0.385))-0.028,q.y+0.03);
-  float handle=max(length(hp)-0.006,0.39-q.z);
+  vec2 r=vec2(body,1030.0);
+  // shoulder straps slumped down the back panel, grab handle loop on top
+  float zc=clamp(q.z,0.06,0.38);
+  float yc=-0.075-0.02*sin(PI*(zc-0.06)/0.32);
+  float strap=sdBox(vec3(abs(q.x)-0.055-0.012*(q.z-0.06)/0.32,q.y-yc,q.z-0.22),vec3(0.024,0.005,0.16))*0.8;
+  vec2 hp=vec2(length(vec2(q.x,q.z-0.43))-0.03,q.y+0.01);
+  float handle=max(length(hp)-0.006,0.435-q.z);
   float st=min(strap,handle);
   if(st<r.x) r=vec2(st,1031.0);
   return r;
@@ -372,40 +383,40 @@ vec2 decor_backpack(vec3 q){
 // ============================================================================
 void map_decor(vec3 p, inout vec2 res){
   // ---- end-wall shelves ----
-  if(sdBox(p-vec3(6.03,5.88,2.38),vec3(0.17,0.78,0.57))<res.x){
+  if(sdBox(p-vec3(DECOR_SLAT_X-0.33,5.88,0.5*(DECOR_LOW_Z+DECOR_TOP_Z)+0.2),vec3(0.33,0.80,0.5*(DECOR_TOP_Z-DECOR_LOW_Z)+0.66))<res.x){
     // the two stacked vases with ferns (one loop body so the fern code is compiled once)
     for(int k=DECOR_DYN0;k<2;k++){
       bool top=k==0;
       vec3 q=p-(top?DECOR_VASE_T:DECOR_VASE_L);
-      if(sdBox(q-vec3(0.0,0.0,top?0.27:0.15),vec3(0.36,0.40,top?0.29:0.16))<res.x){
-        addObj(res,decor_vase(q,top?1.3:4.1),720.0);
-        addObj(res,sdCylZ(q-vec3(0.0,0.0,0.222),0.05,0.004),713.0);
+      if(sdBox(q-vec3(0.0,0.0,top?0.33:0.235),vec3(0.42,0.46,top?0.33:0.235))<res.x){
+        addObj(res,decor_vase(q/DECOR_VS,top?1.3:4.1)*DECOR_VS,720.0);
+        addObj(res,sdCylZ(q-vec3(0.0,0.0,0.222*DECOR_VS),0.05*DECOR_VS,0.004),713.0);
         float clip=max(p.x-(DECOR_SLAT_X-0.004), top?-1.0:p.z-(DECOR_TOP_Z-0.045));
-        vec2 f=decor_fern(q-vec3(0.0,0.0,0.226),top?4.0:11.0,top?1.0:0.0,top?40:46,PI,res.x);
+        vec2 f=decor_fern(q-vec3(0.0,0.0,0.226*DECOR_VS),top?4.0:11.0,top?1.0:0.0,top?44:50,PI,res.x);
         f.x=max(f.x,clip);
         if(f.x<res.x) res=f;
-        addObj(res,max(decor_strands(q-vec3(0.0,0.0,0.236),top?4.0:9.0,0.062,top?9:10,PI),clip),711.0);
+        addObj(res,max(decor_strands(q-vec3(0.0,0.0,0.236*DECOR_VS),top?4.0:9.0,0.062*DECOR_VS,top?9:10,PI),clip),711.0);
       }
     }
     // top shelf: stones, votives, map frame
-    if(sdBox(p-vec3(6.03,5.96,DECOR_TOP_Z+0.18),vec3(0.16,0.66,0.18))<res.x){
-      if(sdBox(p-DECOR_STONES-vec3(0.0,0.0,0.05),vec3(0.06,0.06,0.06))<res.x) addObj(res,decor_stones(p-DECOR_STONES,2.0,5),721.0);
-      if(sdBox(p-vec3(6.055,6.09,DECOR_TOP_Z+0.04),vec3(0.07,0.11,0.05))<res.x){
-        addObj(res,decor_tumbler(p-DECOR_VOT_A,0.031,0.074,0.0028),722.0);
-        addObj(res,decor_tumbler(p-DECOR_VOT_B,0.030,0.066,0.0028),722.0);
+    if(sdBox(p-vec3(DECOR_SLAT_X-0.16,5.96,DECOR_TOP_Z+0.24),vec3(0.16,0.66,0.24))<res.x){
+      if(sdBox(p-DECOR_STONES-vec3(0.0,0.0,0.05),vec3(0.07,0.07,0.06))<res.x) addObj(res,decor_stones(p-DECOR_STONES,2.0,5),721.0);
+      if(sdBox(p-vec3(DECOR_SLAT_X-0.085,6.07,DECOR_TOP_Z+0.065),vec3(0.08,0.09,0.07))<res.x){
+        addObj(res,decor_tumbler(p-DECOR_VOT_A,0.036,0.125,0.003),722.0);
+        addObj(res,decor_tumbler(p-DECOR_VOT_B,0.035,0.105,0.003),722.0);
       }
-      if(sdBox(p-vec3(6.12,DECOR_ART.y,DECOR_TOP_Z+0.17),vec3(0.05,0.13,0.19))<res.x){
-        vec2 a=decor_mapframe(decor_artLocal(p),vec2(0.22,0.34),0.014,0.032);
+      if(sdBox(p-vec3(DECOR_SLAT_X-0.05,DECOR_ART.y,DECOR_TOP_Z+0.22),vec3(0.06,0.19,0.235))<res.x){
+        vec2 a=decor_mapframe(decor_artLocal(p),DECOR_ART_SZ,0.024,0.036);
         if(a.x<res.x) res=a;
       }
     }
     // lower shelf: books, amber bowl
-    if(sdBox(p-vec3(6.03,5.70,DECOR_LOW_Z+0.05),vec3(0.16,0.36,0.05))<res.x){
-      if(sdBox(p-DECOR_BOOKS-vec3(0.0,0.0,0.025),vec3(0.11,0.15,0.03))<res.x){
-        for(int i=DECOR_DYN0;i<4;i++){ vec3 hs; float cid; vec3 bq=decor_bookLocal(i,p,hs,cid);
+    if(sdBox(p-vec3(DECOR_SLAT_X-0.17,5.62,DECOR_LOW_Z+0.05),vec3(0.17,0.46,0.05))<res.x){
+      if(sdBox(p-DECOR_BOOKS-vec3(0.0,0.0,0.025),vec3(0.14,0.19,0.03))<res.x){
+        for(int i=DECOR_DYN0;i<3;i++){ vec3 hs; float cid; vec3 bq=decor_bookLocal(i,p,hs,cid);
           vec2 b=decor_book(bq,hs,cid); if(b.x<res.x) res=b; }
       }
-      if(sdBox(p-DECOR_BOWL-vec3(0.0,0.0,0.025),vec3(0.105,0.105,0.03))<res.x) addObj(res,decor_glassbowl(p-DECOR_BOWL),723.0);
+      if(sdBox(p-DECOR_BOWL-vec3(0.0,0.0,0.026),vec3(0.135,0.135,0.03))<res.x) addObj(res,decor_glassbowl((p-DECOR_BOWL)*vec3(1.55,1.0,1.0))/1.55,723.0);   // oval 0.17 x 0.26
     }
   }
   // ---- left desk: laptop + water glass ----
@@ -420,13 +431,13 @@ void map_decor(vec3 p, inout vec2 res){
     vec3 q=rotZ(p-DECOR_CASE,-DECOR_CASE_R);
     vec2 s=decor_suitcase(q,0.34); if(s.x<res.x) res=s;
     vec3 b=rotZ(p-DECOR_PACK,-DECOR_PACK_R);
-    b.yz=rot2(-0.12)*b.yz;                         // leans back a little
+    b.xz=rot2(0.22)*b.xz; b.yz=rot2(-0.08)*b.yz;   // slumps against the suitcase
     vec2 k=decor_backpack(b); if(k.x<res.x) res=k;
   }
 }
 
 // ============================================================================
-// materials
+// materials  (glass is thin-walled on purpose: a tumbler is 4 interfaces, which the bounce budget can't afford)
 // ============================================================================
 bool mat_decor(int id, vec3 p, inout Mat m){
   if(id<700 || (id>799 && id<1000) || id>1099) return false;
@@ -443,7 +454,7 @@ bool mat_decor(int id, vec3 p, inout Mat m){
   else if(id==713){ m.albedo=srgbHex(0x2b231b)*(0.7+0.6*vnoise(p*400.0)); m.rough=0.95; m.spec=0.02; }
   else if(id==720){                          // matte white glaze with soft grey vertical drips
     vec3 c=(distance(p.xy,DECOR_VASE_T.xy)<distance(p.xy,DECOR_VASE_L.xy))?DECOR_VASE_T:DECOR_VASE_L;
-    vec3 d=p-c; float th=atan(d.y,d.x);
+    vec3 d=(p-c)/DECOR_VS; float th=atan(d.y,d.x);
     float drip=smoothstep(0.55,0.85,vnoise2(vec2(th*9.0,d.z*4.0)))*smoothstep(0.24,0.13,d.z)*smoothstep(0.0,0.06,d.z);
     m.albedo=mix(srgbHex(0xefebe3),srgbHex(0xb8b4ab),0.55*drip)*(0.97+0.03*vnoise(p*200.0));
     m.rough=0.42-0.12*drip; m.spec=0.045;
@@ -452,8 +463,8 @@ bool mat_decor(int id, vec3 p, inout Mat m){
     float pit=smoothstep(0.82,0.9,vnoise(p*700.0))*fine;
     m.albedo=srgbHex(0xe6e2da)*(0.94+0.06*fbm(p*80.0,3))*(1.0-0.35*pit); m.rough=0.5+0.3*pit; m.spec=0.04;
   }
-  else if(id==722){ m.albedo=vec3(0.66,0.52,0.38); m.rough=0.02; m.trans=1.0; m.ior=1.5; m.thin=0.0; m.spec=0.04; }
-  else if(id==723){ m.albedo=vec3(0.92,0.58,0.33); m.rough=0.02; m.trans=1.0; m.ior=1.5; m.thin=0.0; m.spec=0.04; }
+  else if(id==722){ m.albedo=vec3(0.80,0.68,0.54); m.rough=0.02; m.trans=1.0; m.ior=1.5; m.thin=1.0; m.spec=0.04; }
+  else if(id==723){ m.albedo=vec3(0.90,0.55,0.30); m.rough=0.02; m.trans=1.0; m.ior=1.5; m.thin=1.0; m.spec=0.04; }
   else if(id>=724 && id<=727){               // cloth hardbacks with spine titles
     int i=id-724; vec3 hs; float cid; vec3 q=decor_bookLocal(i,p,hs,cid);
     vec3 C[4]=vec3[4](srgbHex(0xe7e2d6),srgbHex(0xd9ccb0),srgbHex(0xe9e5dc),srgbHex(0xbdb8ab));
@@ -462,19 +473,20 @@ bool mat_decor(int id, vec3 p, inout Mat m){
     col*=0.95+0.05*weave;
     if(q.y<-hs.y+0.002){                     // spine: title + author blocks
       float x=q.x/hs.x;                       // -1..1
-      float ch=floor(q.x/0.0042); float on=step(0.35,hash11(ch*1.7+float(i)*13.0));
-      float inT=step(-0.82,x)*step(x,0.25)*step(abs(q.z),hs.z*0.32)*on;
-      float inA=step(0.45,x)*step(x,0.85)*step(abs(q.z),hs.z*0.22)*step(0.5,hash11(ch*2.3+float(i)));
-      float gap=step(0.25,fract(q.x/0.0042));
-      col=mix(col,srgbHex(0x2a2622),max(inT,inA*0.8)*gap*smoothstep(0.004,0.0015,gFoot));
+      float ch=floor(q.x/0.0034); float wd=floor(q.x/0.017+hash11(float(i))*3.0);
+      float on=step(0.18,hash11(ch*1.7+float(i)*13.0))*step(0.22,hash11(wd*5.3+float(i)));   // letters, word gaps
+      float inT=step(-0.80,x)*step(x,0.20)*step(abs(q.z),hs.z*0.22)*on;
+      float inA=step(0.45,x)*step(x,0.80)*step(abs(q.z),hs.z*0.14)*on;
+      float gap=step(0.3,fract(q.x/0.0034))*step(fract(q.x/0.0034),0.85);
+      col=mix(col,srgbHex(0x3a332c),max(inT,inA*0.7)*gap*smoothstep(0.003,0.001,gFoot)*0.85);
     }
     m.albedo=col; m.rough=0.8; m.spec=0.03;
   }
   else if(id==728){ m.albedo=srgbHex(0xeee8da)*(0.9+0.1*mix(0.5,0.5+0.5*sin(p.z*5000.0),fine)); m.rough=0.85; m.spec=0.02; }
   else if(id==730){ m.albedo=srgbHex(0x171513); m.rough=0.55; m.spec=0.04; }
   else if(id==731){                          // relief map: cork land, dark slate water with contour lines
-    vec3 q=decor_artLocal(p); vec2 win=vec2(0.11,0.17)-0.014;
-    vec2 uv=(q.xy-vec2(0.0,0.17))/win;
+    vec3 q=decor_artLocal(p); vec2 win=DECOR_ART_SZ*0.5-0.024;
+    vec2 uv=(q.xy-vec2(0.0,DECOR_ART_SZ.y*0.5))/win;
     float l=decor_land(uv);
     if(l>0.0){
       float fib=fbm(p*vec3(400.0,400.0,400.0),3);
@@ -488,7 +500,7 @@ bool mat_decor(int id, vec3 p, inout Mat m){
   // ---------- props ----------
   else if(id==1000){                         // laptop aluminium, lid front = black glass + screen
     vec3 q=rotZ(p-DECOR_LAP,-DECOR_LAP_R); vec3 l=decor_lidLocal(q,112.0);
-    m.albedo=srgbHex(0x8d8e92); m.metal=1.0; m.rough=0.32;
+    m.albedo=srgbHex(0x3a3b3f); m.metal=1.0; m.rough=0.3;        // space black
     if(l.z>-0.0012 && l.y>0.0 && l.y<0.221 && abs(l.x)<0.156){
       m.albedo=vec3(0.02); m.metal=0.0; m.rough=0.05; m.spec=0.04;
       if(abs(l.x)<0.143 && l.y>0.014 && l.y<0.207){
@@ -506,7 +518,7 @@ bool mat_decor(int id, vec3 p, inout Mat m){
   }
   else if(id==1001){ m.albedo=srgbHex(0x111113); m.rough=0.55; m.spec=0.035; }
   else if(id==1011){ m.albedo=srgbHex(0xf1efea); m.rough=0.25; m.spec=0.05; }
-  else if(id==1010){ m.albedo=vec3(0.96,0.98,0.97); m.rough=0.01; m.trans=1.0; m.ior=1.5; m.thin=0.0; m.spec=0.04; }
+  else if(id==1010){ m.albedo=vec3(0.96,0.98,0.97); m.rough=0.01; m.trans=1.0; m.ior=1.5; m.thin=1.0; m.spec=0.04; }
   else if(id==1020){ m.albedo=srgbHex(0x111214); m.rough=0.22; m.spec=0.05; }
   else if(id==1021){ m.albedo=srgbHex(0x141414); m.rough=0.5; m.spec=0.04; }
   else if(id==1022){ m.albedo=srgbHex(0x0b0b0b); m.rough=0.75; m.spec=0.03; }

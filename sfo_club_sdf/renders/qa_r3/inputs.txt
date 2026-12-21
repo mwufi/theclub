@@ -1,0 +1,37 @@
+-rw-r--r-- 1 claude ubuntu  8818 23:26 core/CHANGELOG.md
+-rw-r--r-- 1 claude ubuntu 13610 23:26 core/assemble.mjs
+-rw-r--r-- 1 claude ubuntu  4434 22:20 core/build_html.mjs
+-rw-r--r-- 1 claude ubuntu  5986 21:33 core/cams.json
+-rw-r--r-- 1 claude ubuntu 15524 22:20 core/engine.js
+-rw-r--r-- 1 claude ubuntu   991 22:17 core/ids.glsl
+-rw-r--r-- 1 claude ubuntu  7127 22:20 core/lib.glsl
+-rw-r--r-- 1 claude ubuntu  5784 22:20 core/materials.glsl
+-rw-r--r-- 1 claude ubuntu 24538 22:20 core/pt.glsl
+-rw-r--r-- 1 claude ubuntu 14503 23:06 core/render.mjs
+-rw-r--r-- 1 claude ubuntu 23316 22:48 modules/arch.glsl
+-rw-r--r-- 1 claude ubuntu 26508 23:13 modules/backdrop.glsl
+-rw-r--r-- 1 claude ubuntu 17727 22:40 modules/chair.glsl
+-rw-r--r-- 1 claude ubuntu 29237 22:56 modules/decor.glsl
+-rw-r--r-- 1 claude ubuntu 10872 22:57 modules/demo_office.glsl
+-rw-r--r-- 1 claude ubuntu 36621 23:28 modules/fixtures.glsl
+-rw-r--r-- 1 claude ubuntu 16890 22:58 modules/furniture.glsl
+-rw-r--r-- 1 claude ubuntu 18275 22:41 modules/lattice.glsl
+-rw-r--r-- 1 claude ubuntu  6183 23:03 modules/lighting.glsl
+-rw-r--r-- 1 claude ubuntu  4718 21:33 modules/room_blockout.glsl
+-rw-r--r-- 1 claude ubuntu 18668 22:54 modules/stone.glsl
+-rw-r--r-- 1 claude ubuntu 21801 22:40 modules/woods.glsl
+-rw-r--r-- 1 claude ubuntu   139 21:33 scenes/blockout.json
+-rw-r--r-- 1 claude ubuntu  2939 23:26 scenes/bounds.json
+-rw-r--r-- 1 claude ubuntu  4500 22:55 scenes/cameras.json
+-rw-r--r-- 1 claude ubuntu  4755 22:57 scenes/demo_office.json
+-rw-r--r-- 1 claude ubuntu  8172 23:03 scenes/lighting.json
+-rw-r--r-- 1 claude ubuntu   402 22:08 scenes/room.json
+-rw-r--r-- 1 claude ubuntu 27943 22:43 scenes/video.json
+
+core/ies:
+total 24
+-rw-r--r-- 1 claude ubuntu  927 22:20 downlight_medium_1000lm.ies
+-rw-r--r-- 1 claude ubuntu  930 22:20 downlight_scallop_1000lm.ies
+-rw-r--r-- 1 claude ubuntu  927 22:20 downlight_wide_1000lm.ies
+-rw-r--r-- 1 claude ubuntu  909 22:20 spot_narrow_1000lm.ies
+-rw-r--r-- 1 claude ubuntu 4840 22:20 wallwash_1000lm.ies

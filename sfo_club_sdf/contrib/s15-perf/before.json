@@ -1,0 +1,120 @@
+{
+ "scene": "scenes/room.json",
+ "w": 240,
+ "plain": true,
+ "when": "2026-12-20T22:24:50.292Z",
+ "cams": {
+  "IMG_4964": {
+   "compile_ms": 46390,
+   "preview_ms": 4611,
+   "pt_compile_ms": 48180,
+   "pt_1spp_ms": 17868,
+   "prof_compile_ms": 10313,
+   "steps_pass_ms": 644,
+   "steps": {
+    "mean": 19.5,
+    "p50": 16,
+    "p90": 33,
+    "p99": 77,
+    "max": 154,
+    "capped": 0
+   },
+   "shadowSteps": {
+    "mean": 28.1,
+    "p90": 56,
+    "max": 256
+   },
+   "stepsByIdRange": {
+    "100": {
+     "pixels": 35491,
+     "meanSteps": 20.5
+    },
+    "200": {
+     "pixels": 11644,
+     "meanSteps": 15.3
+    },
+    "400": {
+     "pixels": 21795,
+     "meanSteps": 20.9
+    },
+    "500": {
+     "pixels": 2724,
+     "meanSteps": 18
+    },
+    "600": {
+     "pixels": 3833,
+     "meanSteps": 15.4
+    },
+    "700": {
+     "pixels": 279,
+     "meanSteps": 24.7
+    },
+    "900": {
+     "pixels": 10,
+     "meanSteps": 27.2
+    },
+    "1000": {
+     "pixels": 1024,
+     "meanSteps": 20.7
+    }
+   }
+  }
+ },
+ "modules": [
+  {
+   "name": "woods",
+   "kb": 21.2,
+   "bounds": null
+  },
+  {
+   "name": "room_blockout",
+   "kb": 4.6,
+   "bounds": null
+  },
+  {
+   "name": "arch",
+   "kb": 17.7,
+   "bounds": null
+  },
+  {
+   "name": "stone",
+   "kb": 13.6,
+   "bounds": null
+  },
+  {
+   "name": "lattice",
+   "kb": 16,
+   "bounds": null
+  },
+  {
+   "name": "chair",
+   "kb": 16.1,
+   "bounds": null
+  },
+  {
+   "name": "furniture",
+   "kb": 16.4,
+   "bounds": null
+  },
+  {
+   "name": "fixtures",
+   "kb": 33.6,
+   "bounds": null
+  },
+  {
+   "name": "decor",
+   "kb": 26.9,
+   "bounds": null
+  },
+  {
+   "name": "backdrop",
+   "kb": 25.5,
+   "bounds": null
+  },
+  {
+   "name": "lighting",
+   "kb": 6,
+   "bounds": null
+  }
+ ]
+}

@@ -1,0 +1,135 @@
+<!doctype html><meta charset=utf-8><title>SDF library — SFO Club</title>
+<style>
+:root{--bg:#f4f3f0;--fg:#1d1c1a;--mut:#6d6a64;--line:#dcd9d3}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,sans-serif}
+header{padding:28px 32px 8px}h1{margin:0 0 4px;font-size:22px}header p{margin:0;color:var(--mut);max-width:70ch}
+h2{margin:28px 32px 12px;font-size:16px;letter-spacing:.02em}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px;padding:0 32px}
+article{background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+article .hero{width:100%;display:block;aspect-ratio:4/3;object-fit:cover}
+.turn{display:flex}.turn img{width:25%;display:block}
+article h3{font-size:14px;margin:10px 12px 4px}pre{margin:0 12px;font-size:11px;white-space:pre-wrap;color:#3d3a35}
+dl{display:grid;grid-template-columns:64px 1fr;gap:2px 8px;margin:8px 12px 12px;font-size:12px}dt{color:var(--mut)}dd{margin:0}
+.mats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;padding:0 32px}
+.mats figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:6px;overflow:hidden}.mats img{width:100%;display:block}
+figcaption{font-size:11px;padding:4px 6px}figcaption b{font-family:ui-monospace,monospace}
+.demo{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:14px;padding:0 32px}.demo img{width:100%;border-radius:6px}
+footer{padding:30px 32px;color:var(--mut)}
+</style>
+<header><h1>SDF library</h1><p>Every reusable signed-distance asset and procedural material from the SFO Club room, rendered on a neutral stage by the same path tracer, plus a new scene built only from these functions. Catalogue, usage and reuse notes: library/README.md.</p></header>
+<h2>Demo: a focus room built only from the library (scenes/demo_office.json)</h2><div class=demo><img src="renders/demo_wide.png"><img src="renders/demo_desk.png"><img src="renders/demo_lattice.png"><img src="renders/demo_stone_macro.png"></div>
+<h2>Assets</h2><div class=grid><article><img class=hero src="gallery/chair.png" alt="Management chair">
+    <div class=turn><img src="gallery/turn/chair_0.png"><img src="gallery/turn/chair_1.png"><img src="gallery/turn/chair_2.png"><img src="gallery/turn/chair_3.png"></div>
+    <h3>Management chair</h3><pre>float chair_sdf(vec3 p, float seed, out float matId)
+float chair_sdf_pose(vec3 p, float seed, float swivel, float tiltRad, out float matId)
+bool  chair_shadeLocal(int id, vec3 pWorld, vec3 qUpper, inout Mat m)
+vec3  chair_upperFrame(vec3 pLocal, float swivel, float tiltRad)</pre><dl><dt>module</dt><dd>chair</dd><dt>frame</dt><dd>origin on the floor under the column, faces -Y, seat top 0.46, back top 0.93</dd>
+    <dt>params</dt><dd>seed picks base rotation (and swivel/tilt for chair_sdf); swivel rad about Z; tiltRad back tilt about the mechanism pivot</dd><dt>ids</dt><dd>500-505 (leather, hide, polished alu, plastic, chrome, tread); 500 stitches need chair_shadeLocal off the SFO desks</dd>
+    <dt>render</dt><dd>400x300, 48 spp, 26.2 s</dd></dl></article>
+<article><img class=hero src="gallery/desk.png" alt="Desk (walnut top, legs, modesty panel, grommets)">
+    <div class=turn><img src="gallery/turn/desk_0.png"><img src="gallery/turn/desk_1.png"><img src="gallery/turn/desk_2.png"><img src="gallery/turn/desk_3.png"></div>
+    <h3>Desk (walnut top, legs, modesty panel, grommets)</h3><pre>float fur_desk(vec3 q, float w, float d, float h, out float id)</pre><dl><dt>module</dt><dd>furniture, woods</dd><dt>frame</dt><dd>origin = centre of the footprint on the floor, +y = back (toward the wall)</dd>
+    <dt>params</dt><dd>w, d, h: width, depth, top height (room: 1.55, 0.66, 0.74)</dd><dt>ids</dt><dd>404 walnut, 410 base, 600-612 metal/grommet</dd>
+    <dt>render</dt><dd>400x300, 48 spp, 18.7 s</dd></dl></article>
+<article><img class=hero src="gallery/credenza.png" alt="Credenza (quartz top, oak cabinet)">
+    <div class=turn><img src="gallery/turn/credenza_0.png"><img src="gallery/turn/credenza_1.png"><img src="gallery/turn/credenza_2.png"><img src="gallery/turn/credenza_3.png"></div>
+    <h3>Credenza (quartz top, oak cabinet)</h3><pre>float fur_credenzaP(vec3 q, float len, float depth, float endSkew, out float id)
+float fur_credenza(vec3 q, out float id)   (the SFO one)</pre><dl><dt>module</dt><dd>furniture, woods</dd><dt>frame</dt><dd>q.x along the run from the left (closed) end, q.y = 0 at the top's front edge, +y to the wall, z up</dd>
+    <dt>params</dt><dd>len at the wall, depth, endSkew rad (0 = square end; SFO ~25 deg); keep the front length &gt;= 1.55 m; height 0.87</dd><dt>ids</dt><dd>405 oak, 600 quartz, 601-612</dd>
+    <dt>render</dt><dd>400x300, 48 spp, 36.4 s</dd></dl></article>
+<article><img class=hero src="gallery/shelf.png" alt="Floating shelf">
+    <div class=turn><img src="gallery/turn/shelf_0.png"><img src="gallery/turn/shelf_1.png"><img src="gallery/turn/shelf_2.png"><img src="gallery/turn/shelf_3.png"></div>
+    <h3>Floating shelf</h3><pre>float fur_shelf(vec3 q, float len, float depth, float t)</pre><dl><dt>module</dt><dd>furniture</dd><dt>frame</dt><dd>q.x 0..len along the wall, q.y = 0 at the wall and -depth at the front, q.z 0..t</dd>
+    <dt>params</dt><dd>len, depth, thickness</dd><dt>ids</dt><dd>returns distance only (room uses 601 black metal)</dd>
+    <dt>render</dt><dd>400x300, 48 spp, 15.4 s</dd></dl></article>
+<article><img class=hero src="gallery/wastecounter.png" alt="Waste counter">
+    <div class=turn><img src="gallery/turn/wastecounter_0.png"><img src="gallery/turn/wastecounter_1.png"><img src="gallery/turn/wastecounter_2.png"><img src="gallery/turn/wastecounter_3.png"></div>
+    <h3>Waste counter</h3><pre>float fur_wasteCounter(vec3 q, out float id)</pre><dl><dt>module</dt><dd>furniture, woods</dd><dt>frame</dt><dd>origin = centre of the footprint on the floor, x along the long side</dd>
+    <dt>params</dt><dd>none (0.60 x 0.48 x 0.92)</dd><dt>ids</dt><dd>405 oak, 607 solid surface, 605 steel, 410 kick</dd>
+    <dt>render</dt><dd>400x300, 48 spp, 16.3 s</dd></dl></article>
+<article><img class=hero src="gallery/print.png" alt="Framed tree-ring print">
+    <div class=turn><img src="gallery/turn/print_0.png"><img src="gallery/turn/print_1.png"><img src="gallery/turn/print_2.png"><img src="gallery/turn/print_3.png"></div>
+    <h3>Framed tree-ring print</h3><pre>float fixtures_print(vec3 q, out float id)
+void  fixtures_printShade(vec2 uv, int style, inout Mat m)
+vec2  fixtures_ring_ink(vec2 uv, int style, float fw)</pre><dl><dt>module</dt><dd>fixtures</dd><dt>frame</dt><dd>x right, y up, z out of the wall; back of the frame at z = 0, art centre at q.xy = 0; 0.77 m square</dd>
+    <dt>params</dt><dd>style 0,1,2 = the three SFO prints, any other int = seeded variant; fw = filter width (pass gFoot)</dd><dt>ids</dt><dd>650 frame, 651 mat, 652 print (off the SFO wall: relabel and call fixtures_printShade), 653 glazing</dd>
+    <dt>render</dt><dd>400x300, 48 spp, 27.1 s</dd></dl></article>
+<article><img class=hero src="gallery/print_styles.png" alt="Tree-ring stamp styles (fixtures_ring_ink)">
+    <div class=turn><img src="gallery/turn/print_styles_0.png"><img src="gallery/turn/print_styles_1.png"><img src="gallery/turn/print_styles_2.png"><img src="gallery/turn/print_styles_3.png"></div>
+    <h3>Tree-ring stamp styles (fixtures_ring_ink)</h3><pre>vec2 fixtures_ring_ink(vec2 uv, int style, float fw)</pre><dl><dt>module</dt><dd>fixtures</dd><dt>frame</dt><dd>uv metres from the art centre</dd>
+    <dt>params</dt><dd>styles shown: 0, 1, 2, 5, 9, 23</dd><dt>ids</dt><dd>shading helper</dd>
+    <dt>render</dt><dd>400x300, 48 spp, 25.7 s</dd></dl></article>
+<article><img class=hero src="gallery/wallplates.png" alt="Wall devices: duplex, data plate, thermostat">
+    <div class=turn><img src="gallery/turn/wallplates_0.png"><img src="gallery/turn/wallplates_1.png"><img src="gallery/turn/wallplates_2.png"><img src="gallery/turn/wallplates_3.png"></div>
+    <h3>Wall devices: duplex, data plate, thermostat</h3><pre>float fixtures_duplex(vec3 q, out float id)
+float fixtures_dataplate(vec3 q, out float id)
+float fixtures_thermostat(vec3 q, out float id)</pre><dl><dt>module</dt><dd>fixtures</dd><dt>frame</dt><dd>x right, y up, z out of the wall (wall surface z = 0), plate centre at q.xy = 0</dd>
+    <dt>params</dt><dd>none</dd><dt>ids</dt><dd>654-659, 667-670</dd>
+    <dt>render</dt><dd>400x300, 48 spp, 11.2 s</dd></dl></article>
+<article><img class=hero src="gallery/sign.png" alt=""Stay Connected" table sign">
+    <div class=turn><img src="gallery/turn/sign_0.png"><img src="gallery/turn/sign_1.png"><img src="gallery/turn/sign_2.png"><img src="gallery/turn/sign_3.png"></div>
+    <h3>"Stay Connected" table sign</h3><pre>float fixtures_sign(vec3 q, out float id)
+void  fixtures_signShade(vec3 q, inout Mat m)</pre><dl><dt>module</dt><dd>fixtures</dd><dt>frame</dt><dd>origin = centre of the base footprint on the desk, x right, y toward the wall, z up</dd>
+    <dt>params</dt><dd>none</dd><dt>ids</dt><dd>658 card (off the SFO desk: relabel and call fixtures_signShade), 659 base</dd>
+    <dt>render</dt><dd>400x300, 48 spp, 23.5 s</dd></dl></article>
+<article><img class=hero src="gallery/ceiling.png" alt="Ceiling kit: T-bar grid + devices (shown upside down)">
+    <div class=turn><img src="gallery/turn/ceiling_0.png"><img src="gallery/turn/ceiling_1.png"><img src="gallery/turn/ceiling_2.png"><img src="gallery/turn/ceiling_3.png"></div>
+    <h3>Ceiling kit: T-bar grid + devices (shown upside down)</h3><pre>float arch_tbarGrid(vec2 xy, float z, float fieldZ, vec2 o, vec2 pitch)
+void  arch_tileShade(vec2 gridUV, vec2 pitch, inout Mat m)
+float fixtures_smoke/sensor/strobe/speaker/downlight/diffuser(vec3 c, out float id)
+float fixtures_grille(vec3 c, vec2 hs, out float id)</pre><dl><dt>module</dt><dd>arch, fixtures</dd><dt>frame</dt><dd>devices: origin at the device centre on the ceiling plane, c.z = height ABOVE the ceiling (negative hangs below)</dd>
+    <dt>params</dt><dd>grid origin o and pitch (SFO: 0.6096 x 1.2192); grille half size hs</dd><dt>ids</dt><dd>102 tile (SFO grid; elsewhere arch_tileShade), 103 T-bar (arch), 660-666 (fixtures)</dd>
+    <dt>render</dt><dd>400x300, 48 spp, 45.3 s</dd></dl></article>
+<article><img class=hero src="gallery/stone.png" alt="Carved limestone wall (stone_wall)">
+    <div class=turn><img src="gallery/turn/stone_0.png"><img src="gallery/turn/stone_1.png"><img src="gallery/turn/stone_2.png"><img src="gallery/turn/stone_3.png"></div>
+    <h3>Carved limestone wall (stone_wall)</h3><pre>float stone_wall(vec3 q, float seed, out vec4 info)
+void  stone_shade(int id, vec3 q, float seed, vec3 T, vec3 B, inout Mat m)
+float stone_design(vec2 qTile, int design, int orient)   (S14)</pre><dl><dt>module</dt><dd>stone</dd><dt>frame</dt><dd>q.x along the wall, q.y up, q.z out of the face (room side &gt; 0; carvings go below z = 0)</dd>
+    <dt>params</dt><dd>seed: wall variant (room: 1 desk wall, 2 lattice wall); info = (carve depth, tile hash, groove, tone)</dd><dt>ids</dt><dd>200 face, 201 grout (off the SFO walls: relabel and call stone_shade), 202 base</dd>
+    <dt>render</dt><dd>400x300, 48 spp, 34.9 s</dd></dl></article>
+<article><img class=hero src="gallery/lattice_moss.png" alt="Triangle lattice + preserved moss">
+    <div class=turn><img src="gallery/turn/lattice_moss_0.png"><img src="gallery/turn/lattice_moss_1.png"><img src="gallery/turn/lattice_moss_2.png"><img src="gallery/turn/lattice_moss_3.png"></div>
+    <h3>Triangle lattice + preserved moss</h3><pre>float lattice_tri(vec2 q, vec2 a, vec2 b, vec2 c, float w)
+float lattice_triCell(vec2 q, vec2 a, vec2 b, vec2 c, float w)
+float lattice_extrude(float d2, float x, float front, float back, float ease)
+void  lattice_shade(vec2 q2, vec2 dir, float depth, float seed, float seam, inout Mat m)
+float moss_panel(vec3 l, float seed)
+void  moss_shade(vec3 l, float seed, inout Mat m)
+void  lib_latticeStrip(...)   (library/lib_adapt.glsl)</pre><dl><dt>module</dt><dd>lattice, woods</dd><dt>frame</dt><dd>lattice: any 2D plane + depth coordinate; moss: l.x = height above the moss mat, l.yz in the panel plane</dd>
+    <dt>params</dt><dd>w member width (room 0.075), front/back planes, ease radius; moss seed</dd><dt>ids</dt><dd>wood: lattice_shade from your own id (or W_TEAK_LATTICE); moss: moss_shade (300/301 follow the SFO layout)</dd><dt>adapter</dt><dd>lib_latticeStrip</dd>
+    <dt>render</dt><dd>400x300, 48 spp, 51.7 s</dd></dl></article>
+<article><img class=hero src="gallery/slats.png" alt="Oak slat cladding on felt (arch_slats)">
+    <div class=turn><img src="gallery/turn/slats_0.png"><img src="gallery/turn/slats_1.png"><img src="gallery/turn/slats_2.png"><img src="gallery/turn/slats_3.png"></div>
+    <h3>Oak slat cladding on felt (arch_slats)</h3><pre>float arch_slats(float s, float w, float z, float s0, float s1, float z0, float z1, float jointZ, out float cell)</pre><dl><dt>module</dt><dd>arch, woods</dd><dt>frame</dt><dd>s along the face, w = distance out of the face (slat fronts at w = 0), z up</dd>
+    <dt>params</dt><dd>[s0,s1] x [z0,z1] extent, jointZ height of the staggered 2 mm joint; cell = slat index</dd><dt>ids</dt><dd>WOODS_SLAT_ID(int(cell)) for per-slat tone (ARCH_SLAT 100 is room-bound), 402 felt</dd>
+    <dt>render</dt><dd>400x300, 48 spp, 22.2 s</dd></dl></article>
+<article><img class=hero src="gallery/bench.png" alt="Round-ended bench (arch_bench2)">
+    <div class=turn><img src="gallery/turn/bench_0.png"><img src="gallery/turn/bench_1.png"><img src="gallery/turn/bench_2.png"><img src="gallery/turn/bench_3.png"></div>
+    <h3>Round-ended bench (arch_bench2)</h3><pre>float arch_bench2(vec2 q, float depth, float u0, float u1)</pre><dl><dt>module</dt><dd>arch, woods</dd><dt>frame</dt><dd>plan: u along the wall, v out from it (0..depth); quarter-round end at u0</dd>
+    <dt>params</dt><dd>depth, u0, u1</dd><dt>ids</dt><dd>410 kick, 405 oak body, 409 black top</dd>
+    <dt>render</dt><dd>400x300, 48 spp, 20.5 s</dd></dl></article>
+<article><img class=hero src="gallery/tubchair.png" alt="Lounge tub armchair">
+    <div class=turn><img src="gallery/turn/tubchair_0.png"><img src="gallery/turn/tubchair_1.png"><img src="gallery/turn/tubchair_2.png"><img src="gallery/turn/tubchair_3.png"></div>
+    <h3>Lounge tub armchair</h3><pre>float backdrop_tubChair(vec3 q, out float mat)</pre><dl><dt>module</dt><dd>backdrop</dd><dt>frame</dt><dd>origin on the floor, opens toward +y</dd>
+    <dt>params</dt><dd>none</dd><dt>ids</dt><dd>810 sage fabric, 807 black base</dd>
+    <dt>render</dt><dd>400x300, 48 spp, 10.4 s</dd></dl></article>
+<article><img class=hero src="gallery/people.png" alt="Anonymous mannequins (standing / seated)">
+    <div class=turn><img src="gallery/turn/people_0.png"><img src="gallery/turn/people_1.png"><img src="gallery/turn/people_2.png"><img src="gallery/turn/people_3.png"></div>
+    <h3>Anonymous mannequins (standing / seated)</h3><pre>float backdrop_person(vec3 q, float pose, float sc, float hs, out float mat)</pre><dl><dt>module</dt><dd>backdrop</dd><dt>frame</dt><dd>origin on the floor, faces +y</dd>
+    <dt>params</dt><dd>pose 0 standing .. 1 seated, sc scale, hs hash (hair / backpack)</dd><dt>ids</dt><dd>818 skin, 819/820 clothing (colour from position hash), 821 hair, 822 bag</dd>
+    <dt>render</dt><dd>400x300, 48 spp, 10.6 s</dd></dl></article>
+<article><img class=hero src="gallery/suitcase.png" alt="Roller suitcase">
+    <div class=turn><img src="gallery/turn/suitcase_0.png"><img src="gallery/turn/suitcase_1.png"><img src="gallery/turn/suitcase_2.png"><img src="gallery/turn/suitcase_3.png"></div>
+    <h3>Roller suitcase</h3><pre>float backdrop_suitcase(vec3 q, out float mat)</pre><dl><dt>module</dt><dd>backdrop</dd><dt>frame</dt><dd>origin on the floor</dd>
+    <dt>params</dt><dd>none</dd><dt>ids</dt><dd>822 bag, 807 handle</dd>
+    <dt>render</dt><dd>400x300, 48 spp, 8.4 s</dd></dl></article>
+<article><img class=hero src="gallery/chandelier.png" alt="Crystal chandelier">
+    <div class=turn><img src="gallery/turn/chandelier_0.png"><img src="gallery/turn/chandelier_1.png"><img src="gallery/turn/chandelier_2.png"><img src="gallery/turn/chandelier_3.png"></div>
+    <h3>Crystal chandelier</h3><pre>float backdrop_chandelier(vec3 q, float r, out float mat)</pre><dl><dt>module</dt><dd>backdrop</dd><dt>frame</dt><dd>centre of the crystal ball; the rod runs up to +2 m</dd>
+    <dt>params</dt><dd>r radius</dd><dt>ids</dt><dd>813 crystal (emissive), 807 rod</dd>
+    <dt>render</dt><dd>400x300, 48 spp, 10.3 s</dd></dl></article></div>
+<h2>Core palette (core/materials.glsl)</h2><div class=mats><figure><img src="gallery/materials/1.png"><figcaption><b>1</b> drywall</figcaption></figure><figure><img src="gallery/materials/2.png"><figcaption><b>2</b> metal black</figcaption></figure><figure><img src="gallery/materials/3.png"><figcaption><b>3</b> chrome</figcaption></figure><figure><img src="gallery/materials/4.png"><figcaption><b>4</b> glass</figcaption></figure><figure><img src="gallery/materials/5.png"><figcaption><b>5</b> frosted glass</figcaption></figure><figure><img src="gallery/materials/8.png"><figcaption><b>8</b> stone flat</figcaption></figure><figure><img src="gallery/materials/9.png"><figcaption><b>9</b> oak</figcaption></figure><figure><img src="gallery/materials/10.png"><figcaption><b>10</b> walnut</figcaption></figure><figure><img src="gallery/materials/11.png"><figcaption><b>11</b> teak</figcaption></figure><figure><img src="gallery/materials/12.png"><figcaption><b>12</b> felt black</figcaption></figure><figure><img src="gallery/materials/13.png"><figcaption><b>13</b> quartz</figcaption></figure><figure><img src="gallery/materials/14.png"><figcaption><b>14</b> ceramic</figcaption></figure><figure><img src="gallery/materials/15.png"><figcaption><b>15</b> plastic white</figcaption></figure><figure><img src="gallery/materials/16.png"><figcaption><b>16</b> plastic black</figcaption></figure><figure><img src="gallery/materials/17.png"><figcaption><b>17</b> leather black</figcaption></figure><figure><img src="gallery/materials/18.png"><figcaption><b>18</b> moss</figcaption></figure><figure><img src="gallery/materials/19.png"><figcaption><b>19</b> leaf</figcaption></figure><figure><img src="gallery/materials/20.png"><figcaption><b>20</b> acoustic</figcaption></figure><figure><img src="gallery/materials/22.png"><figcaption><b>22</b> paper</figcaption></figure><figure><img src="gallery/materials/23.png"><figcaption><b>23</b> rubber black</figcaption></figure></div>
+<h2>Woods, floors, textiles (woods)</h2><div class=mats><figure><img src="gallery/materials/401.png"><figcaption><b>401</b> W_OAK_SLAT</figcaption></figure><figure><img src="gallery/materials/422.png"><figcaption><b>422</b> WOODS_SLAT_ID(2)</figcaption></figure><figure><img src="gallery/materials/431.png"><figcaption><b>431</b> WOODS_SLAT_ID(11)</figcaption></figure><figure><img src="gallery/materials/402.png"><figcaption><b>402</b> W_FELT_BACK</figcaption></figure><figure><img src="gallery/materials/403.png"><figcaption><b>403</b> W_TEAK_LATTICE</figcaption></figure><figure><img src="gallery/materials/464.png"><figcaption><b>464</b> WOODS_TEAK_ID(4)</figcaption></figure><figure><img src="gallery/materials/404.png"><figcaption><b>404</b> W_WALNUT_DESK</figcaption></figure><figure><img src="gallery/materials/405.png"><figcaption><b>405</b> W_OAK_CABINET</figcaption></figure><figure><img src="gallery/materials/408.png"><figcaption><b>408</b> W_EDGE_STRIP</figcaption></figure><figure><img src="gallery/materials/409.png"><figcaption><b>409</b> W_BENCH_TOP</figcaption></figure><figure><img src="gallery/materials/410.png"><figcaption><b>410</b> W_BASE_BLACK</figcaption></figure><figure><img src="gallery/materials/406.png"><figcaption><b>406</b> W_LVP_FLOOR</figcaption></figure><figure><img src="gallery/materials/407.png"><figcaption><b>407</b> W_CARPET_GREY</figcaption></figure></div>
+<h2>Chair, furniture, fixtures</h2><div class=mats><figure><img src="gallery/materials/501.png"><figcaption><b>501</b> CHAIR_HIDE</figcaption></figure><figure><img src="gallery/materials/502.png"><figcaption><b>502</b> CHAIR_ALU</figcaption></figure><figure><img src="gallery/materials/503.png"><figcaption><b>503</b> CHAIR_PLASTIC</figcaption></figure><figure><img src="gallery/materials/504.png"><figcaption><b>504</b> CHAIR_CHROME</figcaption></figure><figure><img src="gallery/materials/600.png"><figcaption><b>600</b> FUR_QUARTZ</figcaption></figure><figure><img src="gallery/materials/601.png"><figcaption><b>601</b> FUR_METAL_K</figcaption></figure><figure><img src="gallery/materials/605.png"><figcaption><b>605</b> FUR_STEEL</figcaption></figure><figure><img src="gallery/materials/607.png"><figcaption><b>607</b> FUR_SOLID_W</figcaption></figure><figure><img src="gallery/materials/650.png"><figcaption><b>650</b> FX_FRAME</figcaption></figure><figure><img src="gallery/materials/651.png"><figcaption><b>651</b> FX_MAT</figcaption></figure><figure><img src="gallery/materials/654.png"><figcaption><b>654</b> FX_PLATE</figcaption></figure><figure><img src="gallery/materials/661.png"><figcaption><b>661</b> FX_METAL_W</figcaption></figure><figure><img src="gallery/materials/664.png"><figcaption><b>664</b> FX_REFLECTOR</figcaption></figure></div>
+<h2>Architecture + lounge (arch, backdrop)</h2><div class=mats><figure><img src="gallery/materials/101.png"><figcaption><b>101</b> ARCH_DRYWALL</figcaption></figure><figure><img src="gallery/materials/104.png"><figcaption><b>104</b> ARCH_ALU_BLACK</figcaption></figure><figure><img src="gallery/materials/105.png"><figcaption><b>105</b> ARCH_GLASS</figcaption></figure><figure><img src="gallery/materials/807.png"><figcaption><b>807</b> BD_BLACK</figcaption></figure><figure><img src="gallery/materials/808.png"><figcaption><b>808</b> BD_OAK</figcaption></figure><figure><img src="gallery/materials/809.png"><figcaption><b>809</b> BD_WALNUT</figcaption></figure><figure><img src="gallery/materials/810.png"><figcaption><b>810</b> BD_SAGE</figcaption></figure><figure><img src="gallery/materials/817.png"><figcaption><b>817</b> BD_QUARTZ</figcaption></figure><figure><img src="gallery/materials/813.png"><figcaption><b>813</b> BD_CRYSTAL</figcaption></figure><figure><img src="gallery/materials/102.png"><figcaption><b>102</b> ARCH_TILE</figcaption></figure><figure><img src="gallery/materials/800.png"><figcaption><b>800</b> BD_FLOOR</figcaption></figure></div>
+<footer>Generated by library/tools/gallery.mjs. Stage: library/lib_stage.glsl (cyclorama, 10 cm / 1 m floor grid).</footer>
