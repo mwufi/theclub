@@ -17,9 +17,9 @@ Each preset clears the previous voxel or SFO rig first (`replace=True`), so they
 ## What each preset does
 | preset | sky / sun | interior | tone |
 |---|---|---|---|
-| `preset_voxel_day` | Blender 5.3 MULTIPLE_SCATTERING sky (disc off) plus a Sun lamp at 42° elevation. Its azimuth is set 35° off the main window wall so sun patches land on the floor. | fixtures off (`interior_lights=0..1` to dim them in) | AgX Base Contrast, white balance 6200 K, auto key 0.2 |
-| `preset_voxel_evening` | blue-hour sky (same model, sun at -4°, x0.012) seen through the windows | hearth fire 1900 K / 1800 lm, lanterns (LED candle, 2100 K, 110 lm), table lamps and sconces 2700 K | white balance 3400 K, auto key 0.05 (reads as night) |
-| `preset_voxel_golden` | sun at 5°, 20° off the window normal, so long warm shafts reach the back wall | fixtures at 30 % | white balance 5600 K (keeps it warm), key 0.14 |
+| `preset_voxel_day` | Blender 5.3 MULTIPLE_SCATTERING sky (disc off) plus a Sun lamp at 42° elevation. Its azimuth is set 35° off the main window wall so sun patches land on the floor. | fixtures off (`interior_lights=0..1` to dim them in) | AgX Base Contrast, white balance 6200 K, auto key 0.2, highlight cap (99th percentile ≤ 16× white) |
+| `preset_voxel_evening` | blue-hour sky (same model, sun at -4°, x0.006) seen through the windows | hearth fire 1900 K / 1800 lm, lanterns (LED candle, 2100 K, 110 lm), table lamps and sconces 2700 K | white balance 3400 K, tint -10, auto key 0.05 (reads as night). For a close-up on the fire use `ev_bias=-2.5` |
+| `preset_voxel_golden` | sun at 5°, 20° off the window normal, so long warm shafts reach the back wall | fixtures at 30 % | white balance 5600 K (keeps it warm), key 0.3 |
 
 All presets take `sun_elevation`, `sun_azimuth` (compass, +Y = north, +X = east), `key`, `ev_bias`,
 `white_balance_k`, `look`, `windows=` (to override the layout) and `auto_exposure=False` (to keep your own EV).
@@ -37,9 +37,10 @@ All presets take `sun_elevation`, `sun_azimuth` (compass, +Y = north, +X = east)
   grouped per wall plane), the interior bounding box and the main window normal.
 - **Fixtures** (from `lights[]`, or called directly):
   - `hearth_fire()`: soot-black firebrick liner, two fire dogs, 3 logs plus a 70-piece charcoal bed. Glowing
-    cracks use a blackbody at 1000–1450 K. Five optically thin flame cards (1750 K base to 1200 K tips) are
-    seen by the camera, reflections and glass, but not by diffuse rays. The light is 30 % from a soft point in
-    the flames and 70 % from a hidden area light in the opening facing the room. That stands for the light
+    cracks use a blackbody at 1000–1450 K. Seven flame tongues, each a pair of crossed, optically thin cards
+    with noise-wavy edges (2050 K at the base to 1450 K at the tips), are seen by the camera, reflections and
+    glass, but not by diffuse rays. The light is 25 % from a soft point in the flames and 75 % from a hidden
+    area light in the opening facing the room. That stands for the light
     leaving a real firebox, and stops the liner from blowing out. The fire is static (no flicker) and the same
     for a given seed. The opening is found from the layout: the side with the longest run of air.
   - `lantern()`: blackened iron frame, four thin-glass panes, wax candle with subsurface scattering, small
@@ -59,12 +60,12 @@ All presets take `sun_elevation`, `sun_azimuth` (compass, +Y = north, +X = east)
 - **Clamp**: direct 0. Indirect is set to `12 / 2^EV` by `tone()` / `expose()`, so it is always about 3 stops
   over display white. A fixed clamp would either eat real sun bounce in daylight or let fireflies through at
   night.
-- **AgX Base Contrast**. Exposure comes from the log-average key (`expose()`, a 96 px / 16 spp probe, about
-  3 s).
+- **AgX Base Contrast**. Exposure comes from `expose()`: a denoised 128 px / 32 spp probe (about 5 s), with
+  the log-average set to the preset key, capped so the 99th-percentile pixel stays under 16× display white.
 - Preview: 960 px, 64 spp (the `preview` quality). Final: 1920 px, `quality="final"` (768 spp max, adaptive
   0.006).
-- Cost: test room 480 px / 32 spp ≈ 25 s; V3 house 480 px / 32 spp ≈ 25 s; 960 px / 64 spp ≈ 1.5–2.5 min per
-  view on 4 cores. (Final timings are in `previews/render_log.txt`.)
+- Cost: test room or V3 house, 480 px / 32 spp ≈ 20–30 s; 960 px / 64 spp ≈ 3–3.5 min per view on 4 CPU
+  cores (`previews/render_log.txt`).
 
 ## Files
 - `voxel_lighting.py`: the module.
@@ -74,14 +75,32 @@ All presets take `sun_elevation`, `sun_azimuth` (compass, +Y = north, +X = east)
   rough sub-blocks). Set `LAYOUT=<house.json>` to build V3's house with it. It uses V2's `block_materials.get()`
   when that folder exists, otherwise library or flat stand-in materials.
   Usage: `python tools/testroom.py -- day|evening|golden <camera> out.png [res] [spp]`
-- `tools/render_all.sh`: the preview set.
-- `previews/`: `house_*` = V3 layout (stand-in blocks and materials, no props), `testroom_*`, plus the
-  `t_*`/`h_*` 480 px iterations.
+- `tools/house_v1.py`: V3's house built with V1's builder plus a V5 preset (the real integration path).
+- `tools/render_all.sh`: the preview set (`previews/render_log.txt` has exposures and timings).
+- `previews/`: `house_*` = V3's layout built by V1 with V2 materials, 960 px / 64 spp (no props, and a flat
+  stand-in ground instead of V6's exterior). `fire_closeup.png` uses the apron-less test layout.
+  `t_*` = 480 px test-room iterations on the stand-in builder.
+
+## Using it with V1's block builder (tested)
+`tools/house_v1.py` builds V3's house with `blocks.build_layout(house, lights=True)` and applies a preset. The
+presets call `adopt_v1()`, which takes over what V1 built so nothing is lit twice:
+- V1 lantern lights (`VOX_lantern_light*`) are re-powered to this module's photometry: 110 lm × the preset
+  scale, 2100 K. At scale 0 they are hidden. If V1 ran with `lights=False`, point lights are added at the
+  layout light centres.
+- V1's hearth glow light is hidden. Its cavity gets this module's fire: flames, ember chunks, and the
+  point plus opening light, sized to V1's 0.72 × 0.62 m opening. V1's soot, ember and log slots are swapped
+  to `soot_material()` / `ember_material()` (charred logs with glowing cracks).
+- V1 window panes (`glass_clear_pane`) are swapped by `glassify()` to thin glass. V1's pane only lets
+  *shadow* rays through. Diffuse rays (sky light and ground bounce coming in through the window) still
+  stop at it, so the room is darker than it should be.
+- Integration issue (V3 + V1): the raised stone apron in front of the hearth (slabs at x=2, top z=1.5)
+  covers the lower 0.5 m of V1's floor-level 0.62 m firebox opening, so the fire is mostly hidden from
+  standing height. Either raise the firebox floor to the apron top or drop the apron to floor level.
+  `previews/fire_closeup.png` uses a test copy of the layout with the apron and mantel removed.
 
 ## Notes for V1 / the integrator
-- The **`hearth` cell must be empty**, or open on its room side. `hearth_fire()` builds the firebox liner
-  inside the cell (`shell_size`, default 1x1x1 m) and puts the fire in it. If V1 builds `hearth` as a solid
-  block, it hides the fire. `lantern` cells are likewise built by this module.
+- Without V1, `hearth_fire()` builds its own soot liner in the `hearth` cell (`shell_size`, default 1x1x1 m).
+  With V1, `adopt_v1()` puts the fire into V1's cavity (see above).
 - Build window glass as a pane about 12 mm thick, centred in the glass cell, with a material named `glass*`.
   `glassify()` then turns it into thin glass. Do not use the library `glass_clear` (a solid Glass BSDF) on
   windows: it blocks the sun.
@@ -121,7 +140,7 @@ All presets take `sun_elevation`, `sun_azimuth` (compass, +Y = north, +X = east)
 8. **`setup_render` doesn't turn on path guiding** (Blender's default is off) and uses 4 diffuse bounces. The
    light tree is on only because that is Blender's default. Interiors lit through windows need guiding plus
    6 or more bounces. The library should set both explicitly.
-9. **Auto exposure has one key** (`PHONE_KEY` 0.14). Day, golden and night need different keys (0.2 / 0.14 /
+9. **Auto exposure has one key** (`PHONE_KEY` 0.14). Day, golden and night need different keys (0.2 / 0.3 /
    0.05), or night turns into day. Library should make `auto_exposure()` take a per-preset key. Done here
    through `expose(key=...)`.
 10. **`clear_lighting()` only knows SFO collections** (`sfo_preset` tag) and drops the world only if its name
@@ -130,3 +149,8 @@ All presets take `sun_elevation`, `sun_azimuth` (compass, +Y = north, +X = east)
 11. **The `lumens_to_watts` point convention** (W = lm / 171, no 4π) gives correct candela only under the
     library's own assumption. Kept for consistency, but it should be documented with a worked example. A
     100 W-equivalent bulb is 1600 lm, i.e. 9.4 W in Blender.
+12. **`lighting.auto_exposure` is biased by noise.** `measure_log_luminance` probes at 16 spp *without*
+    denoising. In a dim interior the near-black noise pixels pull the log-average down 1–3 stops, depending
+    on the materials, so the same key gave +3.8 EV on one view and +0.1 EV on the same view after a material
+    change. Done instead: `measure_luminance()` (denoised probe, also returns the 99th percentile) plus a
+    highlight cap in `expose()`. The library should use the denoised probe.

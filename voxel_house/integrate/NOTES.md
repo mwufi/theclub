@@ -1,12 +1,9 @@
-# Integrator (this thread)
-`assemble.py` builds the house from whatever is in contrib/: V3 layout (else a 14x10 stand-in), V1 blocks.build_layout
-(else a face-culling stand-in), V2 block_materials.get (else library stand-ins), V4 furniture.build then assets.build for
-props, V5 preset_voxel_<mode>(scene, layout) (else sun/sky + point lights), V6 build_exterior(layout). Gaps it hits are
-written to out/gaps.json.
-Run: `/opt/bvenv/bin/python assemble.py --render all --mode day|evening|golden --res 960 --samples 48`
-
-## Early observations (stand-in, before any piece landed)
-- No brick, clay tile, hearth/firebox, packed earth materials.
-- quartz_white veining is sized for a counter; on a 1 m block wall it reads as blobby marble.
-- No grid/voxel builder; no sun + physical sky preset; no fire, candle or lantern light.
-- Interior daylight needs ~+6 EV over defaults; auto_exposure clamps at 6 EV (raise clamp for bright-exterior/dark-interior).
+# Integrator
+`assemble.py` builds the whole house from contrib/: V3 layout, V1 blocks (shell, sub-blocks, windows, cameras),
+V2 block materials, V4 furniture + library assets/decor for props, V5 lighting presets (V5 owns hearth fire and
+lanterns; V1's hearth is removed), V6 exterior (patched copy in overlay/ fixes the grass material-slot name).
+Run (copy lib to /home/claude/lib first, bpy 5.3.1 venv):
+  /opt/bvenv/bin/python assemble.py --mode day|evening|golden --render all|cam_a,cam_b --res 960 --samples 48 [--ev-bias -0.5]
+`run_all.sh` = the set in ../renders (day 32 spp, EV bias -0.5; evening 48 spp; golden 32 spp). ~3–4.5 min per view.
+voxel_house_evening.blend = the assembled evening scene (6 cameras).
+Gaps: ../GAP_REPORT.md.

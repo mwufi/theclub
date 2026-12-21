@@ -1,0 +1,43 @@
+== /mnt/project-files/voxel_house/contrib/v3-house-design/layout/house.json day cam_great_wide house_day_great_wide {}
+RIG -0.10071931707930389 215.0 build 2.1 {'base_faces': 4188, 'tris': 32294, 'objects': {'VOX_shell': {'base_faces': 1401, 'tris': 7134}, 'VOX_sub': {'base_face
+RENDER_S 219.4
+== /mnt/project-files/voxel_house/contrib/v3-house-design/layout/house.json golden cam_great_wide house_golden_great_wide {}
+RIG 1.8670120855316015 200.0 build 3.2 {'base_faces': 4188, 'tris': 32294, 'objects': {'VOX_shell': {'base_faces': 1401, 'tris': 7134}, 'VOX_sub': {'base_faces'
+RENDER_S 379.0
+== /mnt/project-files/voxel_house/contrib/v3-house-design/layout/house.json evening cam_great_wide house_evening_great_wide {}
+RIG 7.6481868698536095 None build 3.9 {'base_faces': 4188, 'tris': 32294, 'objects': {'VOX_shell': {'base_faces': 1401, 'tris': 7134}, 'VOX_sub': {'base_faces':
+RENDER_S 415.5
+== /mnt/project-files/voxel_house/contrib/v3-house-design/layout/house.json evening cam_hearth house_evening_hearth {}
+RIG 7.697003775644321 None build 4.0 {'base_faces': 4188, 'tris': 32294, 'objects': {'VOX_shell': {'base_faces': 1401, 'tris': 7134}, 'VOX_sub': {'base_faces': 
+RENDER_S 457.9
+== /mnt/project-files/voxel_house/contrib/v3-house-design/layout/house.json evening cam_kitchen house_evening_kitchen {}
+RIG 8.238523535185768 None build 3.6 {'base_faces': 4188, 'tris': 32294, 'objects': {'VOX_shell': {'base_faces': 1401, 'tris': 7134}, 'VOX_sub': {'base_faces': 
+RENDER_S 327.9
+== /mnt/project-files/voxel_house/contrib/v3-house-design/layout/house.json day cam_loft_down house_day_loft_down {}
+RIG 3.807938725094927 215.0 build 3.1 {'base_faces': 4188, 'tris': 32294, 'objects': {'VOX_shell': {'base_faces': 1401, 'tris': 7134}, 'VOX_sub': {'base_faces':
+RENDER_S 350.1
+== /mnt/project-files/voxel_house/contrib/v3-house-design/layout/house.json golden cam_nook house_golden_nook {}
+RIG 1.9810448178684688 200.0 build 3.1 {'base_faces': 4188, 'tris': 32294, 'objects': {'VOX_shell': {'base_faces': 1401, 'tris': 7134}, 'VOX_sub': {'base_faces'
+RENDER_S 358.7
+== tools/house_fire_close_test.json evening cam_fire_close fire_closeup {'ev_bias': -2.5}
+RIG -0.9805799996357321 None build 3.4 {'base_faces': 4138, 'tris': 31570, 'objects': {'VOX_shell': {'base_faces': 1401, 'tris': 7134}, 'VOX_sub': {'base_faces'
+RENDER_S 258.6
+== day cam_great_wide (key 0.16)
+RIG 2.077544765317719 215.0 build 3.1 {'base_faces': 4188, '
+RENDER_S 385.2
+== day cam_loft_down (key 0.16)
+RIG 3.486010630207564 215.0 build 3.1 {'base_faces': 4188, '
+RENDER_S 339.7
+== rerun with denoised exposure probe (day/golden)
+== /mnt/project-files/voxel_house/contrib/v3-house-design/layout/house.json day cam_great_wide house_day_great_wide {}
+RIG -0.3531131985533901 215.0 build 5.3 {'base_faces': 4188, 'tris': 3
+RENDER_S 374.4
+== /mnt/project-files/voxel_house/contrib/v3-house-design/layout/house.json golden cam_great_wide house_golden_great_wide {}
+RIG 1.235513744029497 200.0 build 5.4 {'base_faces': 4188, 'tris': 322
+RENDER_S 366.7
+== /mnt/project-files/voxel_house/contrib/v3-house-design/layout/house.json day cam_loft_down house_day_loft_down {}
+RIG 0.39201450176902064 215.0 build 5.0 {'base_faces': 4188, 'tris': 3
+RENDER_S 333.2
+== /mnt/project-files/voxel_house/contrib/v3-house-design/layout/house.json golden cam_nook house_golden_nook {}
+RIG 1.377795042049491 200.0 build 5.5 {'base_faces': 4188, 'tris': 322
+RENDER_S 350.0

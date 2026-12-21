@@ -16,6 +16,9 @@ def gap(area, note):
 
 def try_import(piece, module):
     d = os.path.join(VH, "contrib", piece)
+    ov = os.path.join(os.path.dirname(os.path.abspath(__file__)), "overlay", piece)
+    if os.path.exists(os.path.join(ov, module + ".py")):
+        print("using overlay for", piece); d = ov
     if os.path.exists(os.path.join(d, module + ".py")):
         sys.path.insert(0, d)
         try:
@@ -128,8 +131,29 @@ def standin_build(layout, coll):
     return objs
 
 # ---------------- props ----------------
+import inspect
+def adapt_params(name, prm, V4):
+    """V3 writes prop params by intent; translate to builder kwargs and drop unknown ones (logged as a gap)."""
+    if name == "block_rug" and "d" in prm: prm["l"] = prm.pop("d")
+    if "top" in prm: prm["wood"] = {"dark_planks": "dark", "oak_planks": "oak"}.get(prm.pop("top"), "oak")
+    if prm.pop("style", None) == "reading": prm.setdefault("cushion", True)
+    fn = None
+    for mod in (V4,):
+        if mod is not None:
+            fn = getattr(mod, name, None)
+    if fn is None:
+        import assets as A
+        fn = A.BUILDERS.get(name)
+    if fn is not None:
+        sig = inspect.signature(fn).parameters
+        if not any(v.kind == v.VAR_KEYWORD for v in sig.values()):
+            drop = [k for k in prm if k not in sig]
+            for k in drop: prm.pop(k)
+            if drop: gap("props", f"{name}: layout params {drop} not accepted by builder (no shared prop-param schema)")
+    return prm
+
 def place_props(layout, coll):
-    V4 = try_import("v4-furniture", "furniture")
+    V4 = try_import("v4-voxel-furniture", "furniture")
     import assets as A
     try:
         import decor; decor.install()
@@ -139,11 +163,12 @@ def place_props(layout, coll):
     except Exception as e: print("chair install", e)
     for p in layout.get("props", []):
         name, at, rz = p["asset"], p["at"], p.get("rot_z", 0.0)
-        ob = None
+        ob = None; last = None
+        prm = adapt_params(name, dict(p.get("params", {})), V4)
         for mod in (V4, A):
             if mod is None: continue
             try:
-                ob = mod.build(name, location=tuple(at), rotation_z=rz, **p.get("params", {})); break
+                ob = mod.build(name, location=tuple(at), rotation_z=rz, **prm); break
             except Exception as e:
                 last = e
         if ob is None: gap("props", f"asset '{name}' not buildable ({last})")
@@ -178,42 +203,68 @@ def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--render", default="")
     ap.add_argument("--res", type=int, default=960); ap.add_argument("--samples", type=int, default=48)
     ap.add_argument("--mode", default="day"); ap.add_argument("--out", default="/home/claude/vh/out")
-    ap.add_argument("--exposure", type=float, default=0.0)
+    ap.add_argument("--ev-bias", type=float, default=0.0); ap.add_argument("--no-exterior", action="store_true")
+    ap.add_argument("--quality", default="preview")
     a = ap.parse_args(sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else sys.argv[1:])
     global V2
+    t0 = time.time()
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scn = bpy.context.scene
     V2 = try_import("v2-block-materials", "block_materials")
     layout, src = load_layout(); print("layout:", src)
+    # Fix: the 0.5 m stone slab apron in front of the firebox hid the fire; make it a 6 cm hearthstone at floor level.
+    for sb in layout.get("subblocks", []):
+        if sb["type"] == "slab" and sb.get("block") == "stone_smooth" and sb["at"][0] == 2 and sb["at"][2] == 1 \
+                and 3 <= sb["at"][1] <= 5:
+            sb.update(type="pane", facing="+z", align="-z", thickness=0.0625); sb.pop("half", None)
     coll = bpy.data.collections.new("VoxelHouse"); scn.collection.children.link(coll)
     V1 = try_import("v1-block-kit", "blocks")
+    V5 = try_import("v5-voxel-lighting", "voxel_lighting")
+    cams = []
     if V1:
-        if V2 and hasattr(V1, "BLOCK_MATERIALS"):
-            pass
-        V1.build_layout(layout, collection=coll)
+        # V5 owns the fixtures (hearth fire + lanterns); V1 builds shell, sub-blocks, windows, cameras.
+        r = V1.build_layout(layout, collection=coll, lights=False, layout_lanterns=not V5, cameras=True)
+        if V5:
+            for ob in list(bpy.data.objects):
+                if ob.name.startswith("VOX_hearth"): bpy.data.objects.remove(ob, do_unlink=True)
+        cams = [o for o in bpy.data.objects if o.type == "CAMERA"]
+        print("V1 stats", r.get("stats"))
     else:
         standin_build(layout, coll)
+    print("blocks built", round(time.time()-t0, 1), "s")
     place_props(layout, coll)
-    V5 = try_import("v5-lighting", "voxel_lighting")
-    fn = getattr(V5, f"preset_voxel_{a.mode}", None) if V5 else None
-    if fn: fn(scn, layout)
-    else: lights_standin(layout, a.mode)
-    V6 = try_import("v6-exterior", "exterior")
-    if V6: V6.build_exterior(layout)
-    else: gap("exterior", "nothing outside the windows yet (sky only)")
-    cams = cameras(layout)
-    L.setup_render(scn, preset="preview", resolution=(a.res, int(a.res * 0.75)), samples=a.samples,
-                   exposure=a.exposure, white_balance_k=5000 if a.mode == "day" else 3200)
+    print("props placed", round(time.time()-t0, 1), "s")
+    keys = {"day": 0.2, "evening": 0.05, "golden": 0.14}
+    if V5:
+        VL = V5
+        VL.render_config(scn, a.quality, (a.res, int(a.res * 2 / 3)), samples=a.samples)
+        if not cams: cams = cameras(layout)
+        scn.camera = cams[0]
+        kw = dict(auto_exposure=False)
+        if a.mode in ("day", "golden"): kw["interior_lights"] = 0.001 if a.mode == "day" else 0.3
+        getattr(VL, f"preset_voxel_{a.mode}")(scn, layout, **kw)
+    else:
+        lights_standin(layout, a.mode)
+    V6 = None if a.no_exterior else try_import("v6-exterior", "exterior")
+    if V6:
+        V6.build_exterior(layout, keep_clear=[(c.location.x, c.location.y, 1.5) for c in cams])
+        if V5 and a.mode != "evening": V6.match_sky_to_sun()
+    else: gap("exterior", "no exterior piece (sky only)")
+    print("scene built", round(time.time()-t0, 1), "s")
+    if not cams: cams = cameras(layout)
+    if not V5:
+        L.setup_render(scn, preset="preview", resolution=(a.res, int(a.res * 2 / 3)), samples=a.samples)
     os.makedirs(a.out, exist_ok=True)
-    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(a.out, "voxel_house.blend"))
+    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(a.out, f"voxel_house_{a.mode}.blend"))
     if a.render:
+        want = a.render.split(",")
         for c in cams:
-            if a.render != "all" and c.name != a.render: continue
+            if a.render != "all" and c.name not in want: continue
             scn.camera = c
-            if a.exposure == 0.0:
-                ev = L.auto_exposure(scn, bias_ev=-0.3); print("auto EV", c.name, round(ev, 2))
+            ev = V5.expose(scn, keys[a.mode], a.ev_bias) if V5 else L.auto_exposure(scn, bias_ev=a.ev_bias, clamp=(-12, 12))
             scn.render.filepath = os.path.join(a.out, f"{c.name}_{a.mode}.png")
-            t = time.time(); bpy.ops.render.render(write_still=True); print("rendered", c.name, round(time.time()-t), "s")
+            t = time.time(); bpy.ops.render.render(write_still=True)
+            print("rendered", c.name, "EV", round(ev, 2), round(time.time()-t), "s", flush=True)
     json.dump(GAPS, open(os.path.join(a.out, "gaps.json"), "w"), indent=1)
 
 main()

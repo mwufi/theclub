@@ -342,7 +342,7 @@ def ember_material(name="fx_embers", glow=6.0):
     return m
 
 
-def flame_material(name="fx_flame", strength=18.0, base_k=1750.0, tip_k=1200.0):
+def flame_material(name="fx_flame", strength=18.0, base_k=2050.0, tip_k=1450.0):
     """Optically thin flame card: Transparent + blackbody Emission (additive, never occludes). Flame shape from
     Generated coords (u across, v up) with noise-distorted, tapering width; hotter/brighter near the base,
     dull orange at the tips."""
@@ -359,11 +359,11 @@ def flame_material(name="fx_flame", strength=18.0, base_k=1750.0, tip_k=1200.0):
     rnd = N.new("ShaderNodeVectorMath"); rnd.operation = "SCALE"
     Lk.new(oi.outputs["Random"], rnd.inputs["Scale"])
     rnd.inputs[0].default_value = (17.3, 31.1, 7.7)
-    pv = N.new("ShaderNodeVectorMath"); pv.operation = "ADD"
-    Lk.new(tc.outputs["Object"], pv.inputs[0]); Lk.new(rnd.outputs[0], pv.inputs[1])
+    pv = N.new("ShaderNodeVectorMath"); pv.operation = "ADD"                # card-relative (0..1) + random
+    Lk.new(tc.outputs["Generated"], pv.inputs[0]); Lk.new(rnd.outputs[0], pv.inputs[1])
     nz = N.new("ShaderNodeTexNoise")
-    nz.inputs["Scale"].default_value = 3.2
-    nz.inputs["Detail"].default_value = 3.0
+    nz.inputs["Scale"].default_value = 1.6
+    nz.inputs["Detail"].default_value = 4.0
     nz.inputs["Roughness"].default_value = 0.55
     Lk.new(pv.outputs[0], nz.inputs["Vector"])
     # card lies in local XZ: u = Generated X (across), v = Generated Z (up)
@@ -376,13 +376,13 @@ def flame_material(name="fx_flame", strength=18.0, base_k=1750.0, tip_k=1200.0):
             else:
                 Lk.new(x, n.inputs[i])
         return n.outputs[0]
-    sway = math_("MULTIPLY", math_("SUBTRACT", nz.outputs["Fac"], 0.5), math_("MULTIPLY", sep.outputs["Z"], 0.55))
+    sway = math_("MULTIPLY", math_("SUBTRACT", nz.outputs["Fac"], 0.5), math_("MULTIPLY", sep.outputs["Z"], 0.9))
     du = math_("ABSOLUTE", math_("ADD", math_("SUBTRACT", sep.outputs["X"], 0.5), sway), 0.0)
     # half width(v) = 0.42 * (1-v)^0.7 * smoothstep(0, 0.08, v) + small noise
     onev = math_("SUBTRACT", 1.0, sep.outputs["Z"])
-    w = math_("MULTIPLY", math_("POWER", math_("MAXIMUM", onev, 0.0), 0.7), 0.42)
+    w = math_("MULTIPLY", math_("POWER", math_("MAXIMUM", onev, 0.0), 0.55), 0.46)
     nz2 = N.new("ShaderNodeTexNoise")
-    nz2.inputs["Scale"].default_value = 7.0
+    nz2.inputs["Scale"].default_value = 4.0
     Lk.new(pv.outputs[0], nz2.inputs["Vector"])
     w = math_("MULTIPLY", w, math_("ADD", math_("MULTIPLY", nz2.outputs["Fac"], 0.7), 0.65))
     edge = N.new("ShaderNodeMapRange")
@@ -687,10 +687,11 @@ def auto_azimuth(window_normal, off_deg=35.0):
 
 # ------------------------------------------------------------------------------------------------ fixtures
 def hearth_fire(at, facing="-y", collection=None, lumens=1800.0, kelvin=1900.0, width=1.0, depth=0.8, flames=True,
-                flame_strength=18.0, ember_glow=2.5, seed=3, shell=True, shell_size=(1.0, 1.0, 1.0), name="hearth"):
+                flame_strength=9.0, ember_glow=2.5, seed=3, shell=True, shell_size=(1.0, 1.0, 1.0), logs=True,
+                opening=None, name="hearth"):
     """A wood fire for a firebox whose floor centre is `at` and whose opening faces `facing` (+x/-x/+y/-y).
     Builds: 3 split logs on two iron fire-dogs, a bed of charcoal with glowing cracks (blackbody 1000-1450 K),
-    3 crossed optically-thin flame cards (1750 K base -> 1200 K tips; seen by camera/glossy/through glass but
+    7 flame tongues (crossed optically-thin card pairs) (2050 K base -> 1450 K tips; seen by camera/glossy/through glass but
     not by diffuse rays) and the light: 30 % of `lumens` from a soft point in the flames, 70 % from an invisible area light in the
     opening facing the room (see below).
     Flicker-free (static), deterministic by `seed`. Returns the root empty."""
@@ -731,10 +732,10 @@ def hearth_fire(at, facing="-y", collection=None, lumens=1800.0, kelvin=1900.0, 
     bed = _mesh(f"{name}.embers", V, F, em, coll, root)
     bed["glow"] = 1.0
     # logs: 8-sided split logs, two on the dogs + one leaning across
-    logs = [((-0.02, 0.05, 0.10), 0.62 * s, 0.055, (0, 0, 0.08)),
+    log_specs = [((-0.02, 0.05, 0.10), 0.62 * s, 0.055, (0, 0, 0.08)),
             ((0.0, -0.09, 0.13), 0.58 * s, 0.05, (0.0, 0.1, -0.12)),
             ((0.05, -0.01, 0.2), 0.5 * s, 0.045, (0.35, 0.0, 0.5))]
-    for i, (c, ln, r, (rx, ry, rz)) in enumerate(logs):
+    for i, (c, ln, r, (rx, ry, rz)) in enumerate(log_specs if logs else []):
         prof = []
         V, F = [], []
         n = 9
@@ -753,27 +754,33 @@ def hearth_fire(at, facing="-y", collection=None, lumens=1800.0, kelvin=1900.0, 
         lg["glow"] = 0.3
     fl = []
     if flames:
+        # 7 separate tongues: narrow crossed cards spread along the logs, tallest in the middle
         fm = flame_material(strength=flame_strength)
-        for i in range(5):
-            h = 0.62 * rnd.uniform(0.8, 1.15)
-            w = 0.46 * s * rnd.uniform(0.8, 1.1)
-            V = [(-w / 2, 0, 0), (w / 2, 0, 0), (w / 2, 0, h), (-w / 2, 0, h)]
-            ob = _mesh(f"{name}.flame{i}", V, [(0, 1, 2, 3)], fm, coll, root)
-            ob.location = (rnd.uniform(-0.06, 0.06), rnd.uniform(-0.04, 0.04), 0.07)
-            ob.rotation_euler = (0, 0, math.radians(36 * i + rnd.uniform(-8, 8)))
-            ob.visible_diffuse = False
-            ob.visible_shadow = False
-            ob.visible_volume_scatter = False
-            fl.append(ob)
+        n_t = 7
+        for i in range(n_t):
+            u = (i + rnd.uniform(0.15, 0.85)) / n_t - 0.5     # -0.5 .. 0.5 across the fire, jittered
+            h = (0.55 - 0.5 * abs(u) * 1.6) * rnd.uniform(0.55, 1.15) * min(1.0, s + 0.2)
+            w = rnd.uniform(0.12, 0.26) * s
+            for rot in (0.0, 90.0):
+                V = [(-w / 2, 0, 0), (w / 2, 0, 0), (w / 2, 0, h), (-w / 2, 0, h)]
+                ob = _mesh(f"{name}.flame{i}_{int(rot)}", V, [(0, 1, 2, 3)], fm, coll, root)
+                ob.location = (u * 0.62 * s + rnd.uniform(-0.03, 0.03), rnd.uniform(-0.07, 0.07),
+                               rnd.uniform(0.06, 0.12))
+                ob.rotation_euler = (rnd.uniform(-0.12, 0.12), rnd.uniform(-0.15, 0.15),
+                                     math.radians(rot + rnd.uniform(-35, 35)))
+                ob.visible_diffuse = False
+                ob.visible_shadow = False
+                ob.visible_volume_scatter = False
+                fl.append(ob)
     # Light: `inner` of the flux from a soft point in the flames (lights logs, firebox, floor in front);
     # the rest from an invisible area light filling the opening, facing the room = the flux that leaves a
     # real firebox after bouncing off its walls. Keeps a sooty liner from blowing out while the room gets the
     # right amount of fire light.
-    inner = 0.3
+    inner = 0.25
     key = _light(f"{name}.fire_light", "POINT", coll, (0.0, 0.03, 0.28), lumens=lumens * inner, kelvin=kelvin,
                  radius=0.2, parent=root)
-    if shell:
-        sw, sd, sh = shell_size
+    if shell or opening:
+        sw, sd, sh = opening or shell_size
         ld = bpy.data.lights.new(f"{name}.opening_light", "AREA")
         ld.shape = "RECTANGLE"
         ld.size, ld.size_y = sw * 0.85, sh * 0.55
@@ -951,12 +958,88 @@ _FIXTURES_SIMPLE = {
 FIXTURES.update({k: (lambda f: (lambda e, coll, s, cells=None: f(e, coll, s)))(f) for k, f in _FIXTURES_SIMPLE.items()})
 
 
+V1_HEARTH_CAVITY = (0.72, 0.75, 0.62)      # blocks.build_hearth: opening w x cavity depth x opening h
+
+
+def _v1_objects(prefix):
+    return [o for o in bpy.context.scene.objects if o.name.startswith(prefix)]
+
+
+def adopt_v1(collection, layout=None, scale=1.0, lantern_lumens=110.0, lantern_kelvin=2100.0):
+    """Take over the fixtures V1's blocks.build_layout() built (if any), so nothing is lit twice:
+    * V1 lantern lights (VOX_lantern_light*) get this module's photometry (lumens x scale, kelvin) or are
+      hidden at scale 0;
+    * V1 hearth glow lights are hidden and this module's fire (flames, ember bed, point + opening light; no
+      liner, no logs: V1 has both) goes into each VOX_hearth_i_j_k cavity.
+    Returns dict(lanterns=[...], hearths=[...]) of what was adopted (empty lists if V1 isn't in the scene)."""
+    lan = [o for o in _v1_objects("VOX_lantern") if o.type == "LIGHT"]
+    for o in lan:
+        o.data.energy = lumens_to_watts(lantern_lumens * scale, "point")
+        o.data.use_temperature, o.data.temperature, o.data.color = True, lantern_kelvin, (1, 1, 1)
+        o.hide_render = scale <= 0
+    hearths = []
+    cells = _cells(load_layout(layout))[1] if layout else {}
+    for ob in _v1_objects("VOX_hearth_"):
+        if ob.type == "LIGHT":
+            ob.hide_render = True
+            continue
+        try:
+            i, j, k = (int(v) for v in ob.name.split(".")[0].split("_")[-3:])
+        except ValueError:
+            continue
+        for ch in ob.children:
+            if ch.type == "LIGHT":
+                ch.hide_render = True
+        # V1 slots: 0 stone, 1 soot, 2 embers, 3 log -> sooty firebrick, charred glowing embers/logs
+        ob["glow"] = 0.35 * min(scale, 1.0)                 # 0 = cold charcoal (daytime)
+        for si, slot in enumerate(ob.material_slots):
+            if si == 1:
+                slot.material = soot_material()
+            elif si in (2, 3):
+                slot.material = ember_material()
+        facing = None
+        for h in ((load_layout(layout) or {}).get("hearths", []) if layout else []):
+            if tuple(h.get("at", ())) == (i, j, k):
+                facing = h.get("facing")
+        if facing is None:                               # V1's rule: first horizontal side with air in front
+            for f, d in (("+x", (1, 0)), ("-x", (-1, 0)), ("+y", (0, 1)), ("-y", (0, -1))):
+                if cells.get((i + d[0], j + d[1], k), "air") == "air":
+                    facing = f
+                    break
+        d = {"+x": (1, 0), "-x": (-1, 0), "+y": (0, 1), "-y": (0, -1)}[facing or "-y"]
+        w, dep, h = V1_HEARTH_CAVITY
+        off = 0.5 - dep / 2                               # cavity centre sits toward the opening
+        at = (i + 0.5 + d[0] * off, j + 0.5 + d[1] * off, k + 0.03)
+        if scale > 0:
+            hearths.append(hearth_fire(at, facing or "-y", collection, lumens=1800 * scale, width=w, shell=False,
+                                       logs=False, opening=(w, dep, h), ember_glow=2.5 * max(scale, 0.25),
+                                       flames=scale > 0.2, name=f"hearth_{i}_{j}_{k}"))
+    return dict(lanterns=lan, hearths=hearths)
+
+
 def build_fixtures(layout, collection, scale=1.0, kinds=None):
-    """Build every layout lights[] entry (or only `kinds`). scale multiplies all lumens (dimmer)."""
+    """Build every layout lights[] entry (or only `kinds`). scale multiplies all lumens (dimmer).
+    If V1's block builder already built lanterns / hearths in the scene, those are adopted instead
+    (see adopt_v1) and only the remaining kinds are built here."""
     layout = load_layout(layout)
     cells = _cells(layout)[1] if layout and "layers" in layout else None
     out = []
+    v1 = adopt_v1(collection, layout, scale)
+    skip = set()
+    if v1["lanterns"] or _v1_objects("VOX_lantern"):
+        skip |= {"lantern", "lantern_hanging"}
+    if _v1_objects("VOX_hearth_"):
+        skip.add("hearth")
+    out += v1["hearths"]
+    if not v1["lanterns"] and _v1_objects("VOX_lantern") and scale > 0:
+        # V1 built lantern bodies with lights=False: light them at the layout light centres
+        for i, e in enumerate((layout or {}).get("lights", [])):
+            if e.get("kind") in ("lantern", "lantern_hanging"):
+                out.append(_light(f"lantern_light.{i}", "POINT", collection, e["at"], lumens=110 * scale,
+                                  kelvin=e.get("kelvin", 2100.0), radius=0.006))
     for i, e in enumerate((layout or {}).get("lights", [])):
+        if e.get("kind") in skip:
+            continue
         k = e.get("kind", "bulb")
         if kinds and k not in kinds:
             continue
@@ -1019,7 +1102,7 @@ def render_config(scene=None, quality="preview", resolution=(960, 640), samples=
     return scene
 
 
-def tone(scene=None, exposure=0.0, white_balance_k=None, look="AgX - Base Contrast"):
+def tone(scene=None, exposure=0.0, white_balance_k=None, look="AgX - Base Contrast", tint=0.0):
     scene = scene or bpy.context.scene
     vs = scene.view_settings
     vs.view_transform = "AgX"
@@ -1032,7 +1115,7 @@ def tone(scene=None, exposure=0.0, white_balance_k=None, look="AgX - Base Contra
     vs.use_white_balance = bool(white_balance_k)
     if white_balance_k:
         vs.white_balance_temperature = white_balance_k
-        vs.white_balance_tint = 0.0
+        vs.white_balance_tint = tint            # negative removes the pink AgX gives saturated fire-light
     _scale_clamp(scene)
     return vs
 
@@ -1042,16 +1125,52 @@ def _scale_clamp(scene, k=12.0):
     scene.cycles.sample_clamp_indirect = k * 2.0 ** (-scene.view_settings.exposure)
 
 
-def expose(scene=None, key=0.18, bias_ev=0.0):
-    """Auto exposure (log-average luminance -> key), then rescale the indirect clamp. Needs scene.camera."""
+def measure_luminance(scene=None, size=128, samples=32):
+    """Probe render (denoised, no compositor, exposure 0) -> (log-average, 99th percentile) scene-linear luminance.
+    Denoising matters: an un-denoised low-spp probe of an interior is full of near-black pixels that drag the
+    log-average down 1-3 stops (lighting.measure_log_luminance has that bias)."""
+    import tempfile
+    import numpy as np
+    scene = scene or bpy.context.scene
+    r, cy = scene.render, scene.cycles
+    keep = (r.resolution_x, r.resolution_y, r.resolution_percentage, cy.samples, r.filepath,
+            r.image_settings.file_format, r.use_compositing, scene.view_settings.exposure, cy.use_denoising,
+            cy.use_guiding)
+    try:
+        k = size / max(r.resolution_x, r.resolution_y)
+        r.resolution_x, r.resolution_y = max(8, int(r.resolution_x * k)), max(8, int(r.resolution_y * k))
+        r.resolution_percentage = 100
+        cy.samples, cy.use_denoising, cy.use_guiding = samples, True, False
+        r.use_compositing = False
+        r.image_settings.file_format = "OPEN_EXR"
+        fd, path = tempfile.mkstemp(suffix=".exr")
+        os.close(fd)
+        r.filepath = path
+        bpy.ops.render.render(write_still=True)
+        img = bpy.data.images.load(path)
+        px = np.array(img.pixels[:], dtype=np.float32).reshape(-1, 4)
+        bpy.data.images.remove(img)
+        os.remove(path)
+    finally:
+        (r.resolution_x, r.resolution_y, r.resolution_percentage, cy.samples, r.filepath,
+         r.image_settings.file_format, r.use_compositing, scene.view_settings.exposure, cy.use_denoising,
+         cy.use_guiding) = keep
+    lum = 0.2126 * px[:, 0] + 0.7152 * px[:, 1] + 0.0722 * px[:, 2]
+    lum = np.maximum(lum, 1e-5)
+    return float(np.exp(np.mean(np.log(lum)))), float(np.percentile(lum, 99.0))
+
+
+def expose(scene=None, key=0.18, bias_ev=0.0, highlight=16.0):
+    """Auto exposure: log-average luminance -> `key`, but never so bright that the 99th-percentile pixel
+    exceeds `highlight` (x display white; AgX rolls off to white around 16), then rescale the indirect clamp.
+    Needs scene.camera. Returns the EV."""
     scene = scene or bpy.context.scene
     if scene.camera is None:
         return scene.view_settings.exposure
-    if L is not None:
-        lav = L.measure_log_luminance(scene, size=96, samples=16)
-    else:
-        return scene.view_settings.exposure
-    ev = max(-12.0, min(12.0, math.log2(key / max(lav, 1e-6)) + bias_ev))
+    lav, p99 = measure_luminance(scene)
+    ev = math.log2(key / max(lav, 1e-6))
+    ev = min(ev, math.log2(highlight / max(p99, 1e-6)))
+    ev = max(-12.0, min(12.0, ev + bias_ev))
     scene.view_settings.exposure = ev
     _scale_clamp(scene)
     return ev
@@ -1065,7 +1184,7 @@ def _windows(info, windows):
 
 
 def preset_voxel_day(scene=None, layout=None, windows=None, sun_elevation=42.0, sun_azimuth=None, sun_off_deg=35.0,
-                     sky_strength=1.0, sun_strength=1.0, interior_lights=0.0, key=0.2, ev_bias=0.0,
+                     sky_strength=1.0, sun_strength=1.0, interior_lights=0.0, key=0.2, ev_bias=0.0, highlight=16.0,
                      white_balance_k=6200.0, look="AgX - Base Contrast", auto_exposure=True, replace=True):
     """Daytime: clear physical sky + sun through dust-free thin glass, portals in every window, fixtures off
     (interior_lights=0..1 dims them in). The sun azimuth defaults to `sun_off_deg` off the main window wall's
@@ -1083,18 +1202,22 @@ def preset_voxel_day(scene=None, layout=None, windows=None, sun_elevation=42.0, 
     portals = sky_portals(wins, coll)
     glassify()
     fx = build_fixtures(info["layout"], coll, scale=interior_lights) if (info and interior_lights > 0) else []
+    if not fx:
+        adopt_v1(coll, info["layout"] if info else None, 0.0)      # V1 lanterns / hearth glow off
     tone(scene, 0.0, white_balance_k, look)
-    ev = expose(scene, key, ev_bias) if auto_exposure else None
+    ev = expose(scene, key, ev_bias, highlight) if auto_exposure else None
     return dict(collection=coll, sun=ss["sun"], world=ss["world"], portals=portals, fixtures=fx, exposure=ev,
                 sun_azimuth=sun_azimuth, preset="voxel_day")
 
 
-def preset_voxel_evening(scene=None, layout=None, windows=None, fixtures=True, intensity=1.0, sky_strength=0.012,
-                         key=0.05, ev_bias=0.0, white_balance_k=3400.0, look="AgX - Base Contrast",
+def preset_voxel_evening(scene=None, layout=None, windows=None, fixtures=True, intensity=1.0, sky_strength=0.006,
+                         key=0.05, ev_bias=0.0, highlight=16.0, white_balance_k=3400.0, tint=-10.0, look="AgX - Base Contrast",
                          auto_exposure=True, replace=True):
     """Evening (after dusk): hearth fire 1900 K (1800 lm key + glowing embers + thin flame cards), lanterns
     (LED candle 2100 K, 110 lm), table lamps / sconces 2700 K, and a dim blue-hour sky through the windows for
-    the cool/warm contrast. Low key (0.05) so it reads as night; WB 3400 K keeps the fire orange but not neon."""
+    the cool/warm contrast. Low key (0.05) so it reads as night; WB 3400 K / tint -10 keeps the fire orange, not neon
+    or pink. For a close-up on the fire pass ev_bias=-2..-3 (the dark frame otherwise drives the exposure up
+    until the flames clip)."""
     scene = scene or bpy.context.scene
     if replace:
         clear(scene)
@@ -1104,15 +1227,15 @@ def preset_voxel_evening(scene=None, layout=None, windows=None, fixtures=True, i
     portals = sky_portals(_windows(info, windows), coll)
     glassify()
     fx = build_fixtures(info["layout"], coll, scale=intensity) if (info and fixtures) else []
-    tone(scene, 0.0, white_balance_k, look)
-    ev = expose(scene, key, ev_bias) if auto_exposure else None
+    tone(scene, 0.0, white_balance_k, look, tint)
+    ev = expose(scene, key, ev_bias, highlight) if auto_exposure else None
     return dict(collection=coll, world=scene.world, portals=portals, fixtures=fx, exposure=ev,
                 preset="voxel_evening")
 
 
 def preset_voxel_golden(scene=None, layout=None, windows=None, sun_elevation=5.0, sun_azimuth=None,
-                        sun_off_deg=20.0, sky_strength=1.0, sun_strength=1.0, interior_lights=0.3, key=0.14,
-                        ev_bias=0.0, white_balance_k=5600.0, look="AgX - Base Contrast", auto_exposure=True,
+                        sun_off_deg=20.0, sky_strength=1.0, sun_strength=1.0, interior_lights=0.3, key=0.3,
+                        ev_bias=0.0, highlight=16.0, white_balance_k=5600.0, look="AgX - Base Contrast", auto_exposure=True,
                         replace=True):
     """Golden hour: sun 5 deg up, nearly square to the window wall, so long warm (measured ~2900 K-looking) light
     shafts reach the back wall; sky goes deep blue in the shadows; fixtures at 30 % as an early-evening glow."""
@@ -1127,8 +1250,10 @@ def preset_voxel_golden(scene=None, layout=None, windows=None, sun_elevation=5.0
     portals = sky_portals(_windows(info, windows), coll)
     glassify()
     fx = build_fixtures(info["layout"], coll, scale=interior_lights) if (info and interior_lights > 0) else []
+    if not fx:
+        adopt_v1(coll, info["layout"] if info else None, 0.0)      # V1 lanterns / hearth glow off
     tone(scene, 0.0, white_balance_k, look)
-    ev = expose(scene, key, ev_bias) if auto_exposure else None
+    ev = expose(scene, key, ev_bias, highlight) if auto_exposure else None
     return dict(collection=coll, sun=ss["sun"], world=ss["world"], portals=portals, fixtures=fx, exposure=ev,
                 sun_azimuth=sun_azimuth, preset="voxel_golden")
 
