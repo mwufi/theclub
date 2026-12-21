@@ -38,6 +38,9 @@ _LIB_CACHE = {}     # key -> dict(coll, params list, cut cache)
 # ----------------------------------------------------------------------------------------------------------
 # carving
 # ----------------------------------------------------------------------------------------------------------
+# carving strength (merge pass: bolder than Q1 default 5-11 deg / 6.5 mm so the relief reads under the physical rig)
+CARVE = dict(slope_deg=(7.0, 15.0), max_depth=0.009)
+
 def _boundary_point(rng, w, h, edge):
     t = rng.uniform(0.08, 0.92)
     return {0: (-w / 2 + t * w, -h / 2), 1: (w / 2, -h / 2 + t * h),
@@ -100,7 +103,7 @@ def variant_params(seed, w=TILE_W, h=TILE_H):
         n = 2 if rng.random() < 0.35 else 1
         for k in range(n):
             c = _crease(rng, w, h)
-            c["slope"] = math.radians(rng.uniform(5.0, 11.0))
+            c["slope"] = math.radians(rng.uniform(*CARVE["slope_deg"]))
             c["lip"] = rng.uniform(0.0008, 0.0022) if rng.random() < 0.55 else 0.0
             c["gamma"] = rng.uniform(1.6, 2.4)      # scoop curvature
             c["lin"] = rng.uniform(0.45, 0.95)      # share of linear slope at the crease -> crisp fold
@@ -133,7 +136,7 @@ def carve_depth(P, U, V, uncut=(True, True, True, True)):
         gu, gv = np.meshgrid(np.linspace(-w / 2, w / 2, 41), np.linspace(-h / 2, h / 2, 17))
         sg = _signed(c, gu, gv)
         S = max(sg.max(), 1e-4)
-        d0 = min(0.0065, max(0.0018, S * math.tan(c["slope"])))
+        d0 = min(CARVE["max_depth"], max(0.0018, S * math.tan(c["slope"])))
         # facet: flush with the face at the crease (a fold), descending to d0 at the far side of the tile.
         # Some creases get a small chisel lip (cliff) of `lip` depth.
         t = np.clip(s / S, 0.0, 1.0)

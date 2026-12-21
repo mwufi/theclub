@@ -58,9 +58,9 @@ except Exception:   # pragma: no cover - standalone use
 
 # ---------------------------------------------------------------------------------------------------------
 # Photometric defaults (realistic product values; see NOTES.md for sources/assumptions)
-COVE = dict(watts_per_m=4.4, efficacy_lm_w=136.0, lens_transmission=0.85, dim=0.25, kelvin=2200.0,
+COVE = dict(watts_per_m=14.4, efficacy_lm_w=112.0, lens_transmission=0.85, dim=1.0, kelvin=2700.0,
             tilt_deg=30.0, lens_w=0.012, channel_w=0.017, channel_h=0.010)
-DOWNLIGHT = dict(lumens=1100.0, kelvin=4000.0, aperture_d=0.090, depth=0.060, source_d=0.028, flange_d=0.120,
+DOWNLIGHT = dict(lumens=1100.0, kelvin=3500.0, aperture_d=0.090, depth=0.060, source_d=0.028, flange_d=0.120,
                  reflector_R=0.86, reflector_rough_deg=6.0)
 # The photos' paper white (median sRGB of the white print mats, IMG_4964 + IMG_4969) and other probes.
 PHOTO_TARGETS = {
@@ -979,6 +979,10 @@ def tag_calibration_objects(scene=None):
             ob.pass_index = 3
         elif n == "arch.soffit":
             ob.pass_index = 4
+        elif n == "arch.floor":
+            ob.pass_index = 5          # LVP
+        elif n == "arch.floor.carpet":
+            ob.pass_index = 6
 
 
 def measure_regions(passes):
@@ -1065,8 +1069,8 @@ def apply_photo_calibration(scene=None, exposure=None, white_balance_k=None, tin
     return vs
 
 
-# solved on cam_4964 + cam_4969 with the default rig by fit_light_balance (per-shot EV 3.67 / 3.83; see NOTES.md)
-CALIBRATED = dict(exposure=3.75, white_balance_k=3740.0, tint=-6.75)
+# solved on cam_4964 + cam_4969 with the default rig by fit_light_balance (per-shot EV 1.05 / 1.34; see NOTES.md)
+CALIBRATED = dict(exposure=1.2, white_balance_k=3410.0, tint=2.25)
 
 
 # =========================================================================================================
@@ -1130,7 +1134,10 @@ PHOTO_PROBES = {
              "wall_upper": (2, (2.20, 2.90), (178, 147, 119)),     # under the soffit: cove-dominated
              "wall_lower": (2, (0.95, 1.15), (189, 171, 156)),     # below the prints: downlight-dominated
              # central field only (photo box x 0-580, y 0-290 ray-cast through the solved camera -> plan box)
-             "ceiling_field": (3, None, (154, 122, 99), (1.2, 3.4, 3.2, 5.8))},
+             "ceiling_field": (3, None, (154, 122, 99), (1.2, 3.4, 3.2, 5.8)),
+             # floor patches (photo boxes ray-cast to z = 0 through the solved camera)
+             "floor_lvp": (5, None, (184, 132, 104), (2.9, 3.3, 3.7, 4.5)),
+             "floor_carpet": (6, None, (158, 149, 147), (1.6, 2.1, 4.1, 5.0))},
     "4969": {"paper_white": (1, None, (205, 186, 172)),
              "wall_upper": (2, (2.05, 2.90), (187, 156, 128)),
              "wall_lower": (2, (0.90, 1.15), (183, 162, 143))},
@@ -1197,7 +1204,8 @@ def fit_light_balance(scene, cameras, size=320, samples=128, iters=80, probes=PH
     Returns the fitted values, per-probe render-vs-photo, per-group luminances and the raw `data` (pass it
     back as data= to refit without rendering)."""
     import numpy as np
-    weights = weights or {"paper_white": 2.0, "wall_upper": 1.5, "wall_lower": 1.5, "ceiling_field": 1.0}
+    weights = weights or {"paper_white": 2.0, "wall_upper": 1.5, "wall_lower": 1.5, "ceiling_field": 1.0,
+                          "floor_lvp": 1.0, "floor_carpet": 1.0}
     base_kelvin = base_kelvin or {"cove": COVE["kelvin"], "down": DOWNLIGHT["kelvin"], "graze": GRAZE["kelvin"]}
     if data is None:
         tag_calibration_objects(scene)

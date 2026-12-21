@@ -18,6 +18,12 @@ ap.add_argument("--out", default=os.path.join(os.path.dirname(HERE), "renders"))
 ap.add_argument("--tag", default="")
 ap.add_argument("--photo-look", type=int, default=1)
 ap.add_argument("--wb", type=float, default=3500.0, help="white balance K")
+ap.add_argument("--lighting", default="physical", help="physical (Q2: cove geometry + simulated downlights) | legacy")
+ap.add_argument("--quality", default="preview", help="physical render preset: preview | final | hero")
+ap.add_argument("--grazers", type=float, default=600.0, help="Q2 concealed soffit grazing slot lm/m (photo fit = 0; 600 = better-than-reality relief)")
+ap.add_argument("--dof", type=int, default=1)
+ap.add_argument("--props-life", type=int, default=1, help="Q10: v2 props, cable sim, backpack cloth, wear")
+ap.add_argument("--wear", type=float, default=1.0, help="Q10 wear strength (0 = off)")
 ap.add_argument("--floors", type=int, default=1, help="1 = floors.py v2 (plank geometry + loop pile), 0 = v1")
 ap.add_argument("--woodcraft", type=int, default=1, help="Q3 wood craft (0 = v1 wood)")
 ap.add_argument("--moss", type=float, default=1.0, help="Q4 real moss density (0 = old box infill)")
@@ -50,6 +56,9 @@ if os.environ.get("SFO_CHAIR_HERO", "1") == "1":
     import chair_hero
     chair_hero.install()   # Q6 hero chair: simulated sling, real leather/aluminium/rubber, per-chair seeds
 DECOR.install()   # plants / decor v2 (P5)
+if args.props_life:
+    import props_life as PL
+    PL.install()  # Q10: laptop/glass/sign/plates/thermostat/luggage v2
 import plants_real; plants_real.install()   # botanical ferns / maidenhair / string-of-pearls (Q7)
 if args.woodcraft:   # Q3: real joinery, grain-frame wood shaders for slats, lattice, bench, desks, credenza
     import woodcraft as WC
@@ -78,14 +87,22 @@ for nm in ("arch.storefront", "arch.storefront_return"):
         LV.upgrade_storefront(bpy.data.objects[nm], frosted_h=R["frosted_h"])   # Q9 real glass + hardware
     else:
         BD.apply_storefront_frost(bpy.data.objects[nm])            # gradient frost (P6)
-lit = L.preset_lounge_night_warm(room, with_fixtures=True, exterior=False, ies_profile="downlight_medium",
+PHYS = args.lighting == "physical"
+if PHYS:   # Q2: physically calibrated rig (replaces the P8 preset + wall grazers)
+    import lighting_physical as LP
+    _gzk = dict(grazers="auto", graze_lm_per_m=args.grazers) if args.grazers > 0 else {}
+    # fixtures flush with the tegular tile face (Q8 tiles hang 6.5 mm below the grid)
+    rig = LP.install(room, field_z=R["field_z"] - (0.0065 if args.ceiling_geo else 0.0), **_gzk)
+    print("PHYSICAL RIG", json.dumps(rig["report"]), flush=True)
+else:
+  lit = L.preset_lounge_night_warm(room, with_fixtures=True, exterior=False, ies_profile="downlight_medium",
                                  downlights=ARCH.DOWNLIGHTS_MEASURED, exposure=args.exposure)   # P8
-gz = lit["collection"] if isinstance(lit, dict) and "collection" in lit else None
-GZ_Z = R["soffit_z"] - 0.03
-for nm, a, b in (("grazer.desk", (W, D), (0.0, D)), ("grazer.lattice", (0.0, D), (0.0, 0.3)),
-                 ("grazer.end", (W - SLAT_T, 4.70), (W - SLAT_T, D))):
-    L.wall_grazer(a, b, GZ_Z, offset=R["soffit_w"] - 0.05, lumens_per_m=args.graze, kelvin=2700.0,
-                  name=nm, collection=gz)
+  gz = lit["collection"] if isinstance(lit, dict) and "collection" in lit else None
+  GZ_Z = R["soffit_z"] - 0.03
+  for nm, a, b in (("grazer.desk", (W, D), (0.0, D)), ("grazer.lattice", (0.0, D), (0.0, 0.3)),
+                   ("grazer.end", (W - SLAT_T, 4.70), (W - SLAT_T, D))):
+      L.wall_grazer(a, b, GZ_Z, offset=R["soffit_w"] - 0.05, lumens_per_m=args.graze, kelvin=2700.0,
+                    name=nm, collection=gz)
 if args.q9:
     LV.build_lounge_v2(None, center_x=1.0)                      # Q9 lounge v2
 else:
@@ -107,7 +124,7 @@ for (nm, x, y, rz) in ARCH.CEILING_FIXTURES_MEASURED:
     A.build(nm, collection=fx, location=(x, y, R["field_z"]), rotation_z=rz)
 if args.ceiling_geo:   # Q8: as-built 2x4 tegular ceiling, T-bar grid, real devices (replaces the flat ceiling above)
     import ceiling as CEIL
-    CEIL.install_measured(room)
+    CEIL.install_measured(room, downlight_trims=not PHYS)   # with Q2 the rig brings its own downlights
 
 # ---------------------------------------------------------------- desk wall (y = D)
 fur = coll("SFO_Furniture")
@@ -153,11 +170,16 @@ for x, n in ((0.30, "outlet_plate"), (1.62, "data_plate"), (1.74, "outlet_plate"
 A.build("thermostat", collection=art, location=(0.16, D, 1.40 - 0.06))
 
 props = coll("SFO_Props")
-A.build("laptop_open", collection=props, location=(DESK_X[0] + 0.25, D - 0.38, 0.74), rotation_z=-0.06)
-A.build("water_glass", collection=props, location=(DESK_X[0] - 0.05, D - 0.50, 0.74))
-A.build("table_tent_sign", collection=props, location=(DESK_X[1] + 0.45, D - 0.07, 0.74))
-A.build("rolling_suitcase", collection=props, location=(2.30, front - 0.95, 0), rotation_z=0.25)
-A.build("backpack", collection=props, location=(1.95, front - 1.25, 0), rotation_z=-0.6)
+if args.props_life:
+    CHAIR_XY = [(x, front - dy) for (x, dy, yaw) in CHAIRS]
+    PL.dress_room(DESK_X, D - DD / 2, desk_d=DD, desk_w=DW, chairs_xy=CHAIR_XY, suitcase=(2.30, front - 0.95, 0.25),
+                  collection=props, wear=args.wear > 0)
+else:
+    A.build("laptop_open", collection=props, location=(DESK_X[0] + 0.25, D - 0.38, 0.74), rotation_z=-0.06)
+    A.build("water_glass", collection=props, location=(DESK_X[0] - 0.05, D - 0.50, 0.74))
+    A.build("table_tent_sign", collection=props, location=(DESK_X[1] + 0.45, D - 0.07, 0.74))
+    A.build("rolling_suitcase", collection=props, location=(2.30, front - 0.95, 0), rotation_z=0.25)
+    A.build("backpack", collection=props, location=(1.95, front - 1.25, 0), rotation_z=-0.6)
 
 # ---------------------------------------------------------------- end wall (x = W, y 4.64..6.64): credenza + shelves
 ex = W - SLAT_T                         # slat face of the end wall
@@ -201,12 +223,16 @@ LOOKAT = {  # close-ups: hand-placed, aimed at the same subject as the photo
     "4971": ((3.92, 5.78, 1.55), (4.02, D, 1.60), 24.0),
     "4972": ((4.05, 5.20, 1.50), (6.10, 5.75, 2.10), 24.0),
     "stone_close": ((2.62, 6.16, 1.52), (3.10, 6.64, 1.42), 24.0),
+    "q10_desk": ((1.10, 5.55, 1.05), (0.62, 6.25, 0.78), 35.0),      # Q10 detail views
+    "q10_bags": ((1.45, 3.95, 0.90), (2.12, 5.00, 0.24), 32.0),
+    "q10_wall": ((2.85, 5.85, 1.10), (3.10, 6.64, 0.86), 35.0),
     "chairs_rear": ((3.30, 4.80, 1.42), (3.30, D - 0.50, 0.60), 30.0),     # Q6: like IMG_4970, closer
     "chair_low": ((1.35, 4.62, 1.10), (2.05, D - 1.25, 0.52), 30.0),      # Q6: low hero 3/4 view
     "floor_edge": ((2.95, 3.50, 0.80), (2.40, 4.30, 0.0), 24.0),     # Q5 carpet/LVP transition
     "floor_macro": ((2.62, 4.02, 0.22), (2.40, 4.32, 0.0), 35.0),    # Q5 loop pile + reducer macro
     "overview": ((0.45, 0.75, 2.45), (3.6, 5.4, 0.7), 14.0),
 }
+EV_BY_CAM = {"4964": 1.05, "4969": 1.34}   # Q2 inverse fit; others use the default 1.2
 PORTRAIT = {"4963", "4964"}
 cams = coll("SFO_Cameras")
 
@@ -259,6 +285,9 @@ for key, (loc, tgt, lens) in LOOKAT.items():
 
 scn.camera = bpy.data.objects["cam_4964"]
 L.setup_render(scn, resolution=(600, 800), samples=args.samples, exposure=args.exposure)
+if PHYS:
+    LP.setup_render_physical(scn, args.quality, resolution=(600, 800))
+    LP.apply_photo_calibration(scn)
 
 if args.save:
     bpy.ops.wm.save_as_mainfile(filepath=args.save, compress=True)
@@ -272,10 +301,20 @@ if args.render:
         co = bpy.data.objects["cam_" + key]
         r = args.res
         res = (int(r * 3 / 4), r) if co["portrait"] else (r, int(r * 3 / 4))
-        L.setup_render(scn, resolution=res, samples=args.samples, exposure=args.exposure, white_balance_k=args.wb)
         scn.camera = co
-        scn.view_settings.white_balance_tint = args.tint
-        if args.photo_look:
+        if PHYS:
+            LP.setup_render_physical(scn, args.quality, resolution=res)
+            if args.samples:
+                scn.cycles.samples = args.samples
+            LP.apply_photo_calibration(scn, exposure=EV_BY_CAM.get(key))   # Q2 per-shot solved EV
+            if args.dof:
+                LP.physical_camera(co)
+            else:
+                co.data.dof.use_dof = False
+        else:
+            L.setup_render(scn, resolution=res, samples=args.samples, exposure=args.exposure, white_balance_k=args.wb)
+            scn.view_settings.white_balance_tint = args.tint
+        if args.photo_look and not PHYS:
             L.PHONE_KEY = args.key
             L.preset_photo_match_iphone(scn, co, set_camera=False)
         cy = scn.cycles                       # Q9 render settings (glass, crystal, deep joints)

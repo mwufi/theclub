@@ -66,6 +66,8 @@ DEVICE_SPEC = {
     "speaker": dict(r=0.124, hole=0.098, builder="ceiling_speaker_round"),
     "fire_strobe": dict(r=0.090, hole=0.0, builder="fire_speaker_strobe"),
     "downlight": dict(r=0.062, hole=0.049, builder="recessed_downlight"),
+    # hole only: the fixture itself comes from elsewhere (lighting_physical.downlight_fixture, Q2)
+    "downlight_hole": dict(r=0.062, hole=0.049, builder=None),
 }
 
 # ---------------------------------------------------------------------------------------------------- materials
@@ -1120,6 +1122,8 @@ def build_ceiling(field_poly, z, grid_origin, module=MODULE_2x4, layins=(), devi
     grid = build_grid(lay, z, fw=fw, name="ceiling.grid", collection=coll)
     roots = []
     for (kind, x, y, rz, zz) in placed:
+        if kind in DEVICE_SPEC and DEVICE_SPEC[kind]["builder"] is None:
+            continue
         nm = {"supply": "ceiling_diffuser_plaque", "return": "return_grille_perforated"}.get(kind) \
             or DEVICE_SPEC[kind]["builder"]
         kw = dict(downlight_kw or {}) if kind == "downlight" else {}
@@ -1169,10 +1173,13 @@ def seat_downlight_lights(placed, lens_z, tol=0.12):
 
 
 def install_measured(room=None, texture="fine", true_disp=True, pixel_size=1.5, seat_lights=True, soffit=True,
-                     remove_old=True, field_z=None, downlight_lm=1100.0, downlight_k=3500.0):
+                     remove_old=True, field_z=None, downlight_lm=1100.0, downlight_k=3500.0,
+                     downlight_trims=True):
     """Replace the measured room's flat ceiling (architecture.acoustic_ceiling + RETURN_GRILLE) and the
     SFO_Ceiling_Fixtures built by scene/build_scene.py with the as-built ceiling. Call after the room and the
-    lighting preset exist. Returns build_ceiling()'s dict."""
+    lighting preset exist. Returns build_ceiling()'s dict.
+    downlight_trims=False: drill the downlight openings only, for a rig that brings its own fixtures
+    (lighting_physical.install, Q2); also skips seat_lights."""
     import architecture as ARCH
     s = ARCH.ROOM_MEASURED
     z = field_z if field_z is not None else (float(room["field_z"]) if room is not None and "field_z" in room
@@ -1200,12 +1207,14 @@ def install_measured(room=None, texture="fine", true_disp=True, pixel_size=1.5, 
         parent = room
     coll = bpy.data.collections.new("SFO_Ceiling")
     (parent or bpy.context.scene.collection).children.link(coll)
-    out = build_ceiling(field_poly, z, GRID_ORIGIN_MEASURED, MODULE_2x4, LAYIN_MEASURED, DEVICES_MEASURED,
+    devices = DEVICES_MEASURED if downlight_trims else \
+        [(("downlight_hole" if k == "downlight" else k), x, y, r) for (k, x, y, r) in DEVICES_MEASURED]
+    out = build_ceiling(field_poly, z, GRID_ORIGIN_MEASURED, MODULE_2x4, LAYIN_MEASURED, devices,
                         texture=texture, true_disp=true_disp, pixel_size=pixel_size, collection=coll,
                         downlight_kw=dict(lumens=downlight_lm, kelvin=downlight_k))
     if soffit:
         upgrade_soffit(bpy.data.objects.get("arch.soffit"), bpy.data.objects.get("arch.soffit.cove_back"))
-    if seat_lights:
+    if seat_lights and downlight_trims:
         lz = [r.get("lens_z", 0.004) for r in out["devices"] if r.get("ceiling_kind") == "downlight"]
         out["seated_lights"] = seat_downlight_lights(out["placed"], lz[0] if lz else 0.014)
     return out

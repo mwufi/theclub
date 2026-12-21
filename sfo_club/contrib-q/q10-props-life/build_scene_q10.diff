@@ -1,0 +1,56 @@
+--- build_scene.py	2026-12-20 21:03:01.139266993 +0000
++++ build_scene_q10.py	2026-12-20 21:26:22.596213705 +0000
+@@ -22,6 +22,8 @@
+ ap.add_argument("--graze", type=float, default=1500.0, help="wall-grazer lm/m (0 = off)")
+ ap.add_argument("--tint", type=float, default=-12.0)
+ ap.add_argument("--key", type=float, default=0.16, help="phone auto-exposure key (log-avg luminance)")
++ap.add_argument("--props-life", type=int, default=1, help="Q10: v2 props, cable sim, backpack cloth, wear")
++ap.add_argument("--wear", type=float, default=1.0, help="Q10 wear strength (0 = off)")
+ args = ap.parse_args(sys.argv[1:])
+ sys.path.insert(0, args.lib)
+ 
+@@ -39,6 +41,9 @@
+ import materials as MAT
+ CHAIR.install()   # office_chair_sling v2 (P4)
+ DECOR.install()   # plants / decor v2 (P5)
++if args.props_life:
++    import props_life as PL
++    PL.install()  # Q10: laptop/glass/sign/plates/thermostat/luggage v2
+ 
+ R = ARCH.ROOM_MEASURED
+ W, D = R["width"], R["depth"]
+@@ -117,11 +122,18 @@
+ A.build("thermostat", collection=art, location=(0.16, D, 1.40 - 0.06))
+ 
+ props = coll("SFO_Props")
+-A.build("laptop_open", collection=props, location=(DESK_X[0] + 0.25, D - 0.38, 0.74), rotation_z=-0.06)
+-A.build("water_glass", collection=props, location=(DESK_X[0] - 0.05, D - 0.50, 0.74))
+-A.build("table_tent_sign", collection=props, location=(DESK_X[1] + 0.45, D - 0.07, 0.74))
+-A.build("rolling_suitcase", collection=props, location=(2.30, front - 0.95, 0), rotation_z=0.25)
+-A.build("backpack", collection=props, location=(1.95, front - 1.25, 0), rotation_z=-0.6)
++if args.props_life:
++    CHAIR_XY = [(x, front - dy) for (x, dy, yaw) in CHAIRS]
++    PL.dress_room(DESK_X, D - DD / 2, desk_d=DD, desk_w=DW, chairs_xy=CHAIR_XY, suitcase=(2.30, front - 0.95, 0.25),
++                  collection=props, wear=args.wear > 0)
++    if args.wear > 0 and args.wear != 1.0:
++        print("note: --wear scales only when set before materials exist; using 1.0")
++else:
++    A.build("laptop_open", collection=props, location=(DESK_X[0] + 0.25, D - 0.38, 0.74), rotation_z=-0.06)
++    A.build("water_glass", collection=props, location=(DESK_X[0] - 0.05, D - 0.50, 0.74))
++    A.build("table_tent_sign", collection=props, location=(DESK_X[1] + 0.45, D - 0.07, 0.74))
++    A.build("rolling_suitcase", collection=props, location=(2.30, front - 0.95, 0), rotation_z=0.25)
++    A.build("backpack", collection=props, location=(1.95, front - 1.25, 0), rotation_z=-0.6)
+ 
+ # ---------------------------------------------------------------- end wall (x = W, y 4.64..6.64): credenza + shelves
+ ex = W - SLAT_T                         # slat face of the end wall
+@@ -165,6 +177,10 @@
+     "4971": ((4.00, 5.35, 1.60), (4.02, D, 1.62), 24.0),
+     "4972": ((4.05, 5.20, 1.50), (6.10, 5.75, 2.10), 24.0),
+     "overview": ((0.45, 0.75, 2.45), (3.6, 5.4, 0.7), 14.0),
++    # Q10 detail views
++    "q10_desk": ((1.10, 5.55, 1.05), (0.62, 6.25, 0.78), 35.0),
++    "q10_bags": ((1.45, 3.95, 0.90), (2.12, 5.00, 0.24), 32.0),
++    "q10_wall": ((2.85, 5.85, 1.10), (3.10, 6.64, 0.86), 35.0),
+ }
+ PORTRAIT = {"4963", "4964"}
+ cams = coll("SFO_Cameras")
